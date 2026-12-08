@@ -1,0 +1,16 @@
+<style>
+  body { margin: 0; width: 480px; height: 764px; background: #121212; color: #f5f1e6; font: 24px system-ui; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px }
+  b { font-size: 34px; text-align: center; padding: 0 20px }
+  small { color: #a9a395 }
+  button { font: 600 28px system-ui; color: #121212; background: #ffcc33; border: 0; border-radius: 22px; padding: 28px 40px }
+</style>
+<small>Acceso</small>
+<b id="up">…</b>
+<small id="kernel"></small>
+<button onclick="thingperch.action('files')">Apri la cartella</button>
+<script>
+  thingperch.onData(d => {
+    document.getElementById('up').textContent = d.uptime;
+    document.getElementById('kernel').textContent = 'kernel ' + d.kernel;
+  });
+</script>

@@ -1,0 +1,14 @@
+[Unit]
+Description=ThingPerch service (device API on a Unix socket, settings on 127.0.0.1:28751)
+
+[Service]
+WorkingDirectory=@DIR@
+ExecStart=@NODE@ "@DIR@/server.mjs"
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/snap/bin:%h/.local/bin
+Restart=on-failure
+RestartSec=3
+# apps launched from the quick links are children of this service: do not kill them when it restarts
+KillMode=process
+
+[Install]
+WantedBy=default.target

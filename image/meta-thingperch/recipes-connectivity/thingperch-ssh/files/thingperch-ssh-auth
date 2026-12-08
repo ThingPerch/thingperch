@@ -1,0 +1,16 @@
+#!/bin/sh
+# Writes the sshd policy: no paired key -> empty password accepted (first pairing over USB); paired -> only that key.
+# "boot": called at startup; clears the pairing if the knob is held down. The laptop runs it after pairing (sshd reads the
+# config on every connection, so the change applies to the next one).
+KEYS=/var/lib/thingperch/authorized_keys
+CONF=/run/thingperch/sshd.conf
+if [ "${1:-}" = boot ]; then
+  for _ in 1 2 3 4 5 6; do   # input devices may still be probing
+    [ -e /dev/input/event0 ] && break; sleep 0.5
+  done
+  if /usr/sbin/thingperch-keyheld 28; then rm -f "$KEYS"; echo "thingperch: SSH pairing cleared (knob held at boot)"; fi
+fi
+mkdir -p /run/thingperch
+echo "AuthorizedKeysFile $KEYS" > "$CONF.tmp"
+if [ -s "$KEYS" ]; then printf 'PermitEmptyPasswords no\nPasswordAuthentication no\n' >> "$CONF.tmp"; echo "thingperch: SSH key only"; else echo "thingperch: SSH not paired"; fi
+mv "$CONF.tmp" "$CONF"

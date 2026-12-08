@@ -1,0 +1,23 @@
+header:
+  version: 18
+  includes:
+    - repo: yocto-superbird
+      file: kas/superbird.yml
+
+distro: thingperch
+
+target:
+  - thingperch-prod-image
+  - thingperch-dev-image
+
+repos:
+  # pinned to a commit we have built: two builders fetching minutes apart must get the same sources (and the same sstate)
+  yocto-superbird:
+    url: https://github.com/JoeyEamigh/yocto-superbird.git
+    commit: a3b941e17ad3fc06ed5b297f2400468d34ec6dad
+    path: sources/yocto-superbird
+
+  thingperch:
+    path: .
+    layers:
+      meta-thingperch:

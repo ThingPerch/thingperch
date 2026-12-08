@@ -1,0 +1,34 @@
+# ThingPerch device system, built on yocto-superbird (pulled in by kas at a pinned commit).
+# Host tools: docker, kas-container, just, flashthing-cli (see ../README.md)
+
+export KAS_CONTAINER_ENGINE := env_var_or_default('KAS_CONTAINER_ENGINE', 'docker')
+lowmem := "kas/lowmem.yml"
+
+# fetch the layers (kas does it on build too)
+checkout:
+  kas-container checkout kas/thingperch.yml
+
+# sync the UI from ../ui into the layer, then build (YOCTO_LOWMEM=1 limits parallelism to 10 tasks)
+build: sync-ui
+  #!/usr/bin/env bash
+  set -euo pipefail
+  files="kas/thingperch.yml"
+  [ -n "${YOCTO_LOWMEM:-}" ] && files="${files}:{{lowmem}}"
+  kas-container build "$files"
+
+sync-ui:
+  scripts/sync-ui.sh
+
+shell:
+  kas-container shell kas/thingperch.yml
+
+# update the running, paired device: reboots it into fastboot, writes the image, boots it (no buttons, no unplugging)
+flash image="thingperch-prod-image":
+  scripts/flash.sh {{image}}
+
+# emergency: the device is in USB burn mode (buttons 1+4 while plugging in); also rewrites the bootloader, replug at the end
+flash-burn image="thingperch-prod-image":
+  scripts/flash.sh --burn {{image}}
+
+clean-build:
+  rm -rf build

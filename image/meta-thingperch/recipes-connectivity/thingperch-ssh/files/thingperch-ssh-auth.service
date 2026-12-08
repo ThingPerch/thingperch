@@ -1,0 +1,16 @@
+[Unit]
+Description=ThingPerch SSH pairing policy
+# Early boot, before the SSH socket starts listening. With the default dependencies this unit would be ordered after
+# basic.target, which itself comes after sockets.target: an ordering cycle that systemd breaks by dropping sshd.socket.
+DefaultDependencies=no
+After=local-fs.target systemd-udevd.service
+Before=sshd.socket sockets.target
+RequiresMountsFor=/var/lib
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/thingperch-ssh-auth boot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=sshd.socket

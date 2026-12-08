@@ -1,0 +1,16 @@
+/* Device front (Spotify Car Thing hardware), portrait. Proportions measured on a straight front photo (EDN teardown); --u is 1/240 of the screen width. */
+.ct{--u:1px;position:relative;width:calc(290 * var(--u));height:calc(545 * var(--u));margin:0 calc(8 * var(--u)) calc(28 * var(--u)) 0;
+  background:#0c0d0f;border-radius:calc(22 * var(--u));box-shadow:inset 0 0 0 calc(1.5 * var(--u)) #34363c,0 18px 40px rgba(0,0,0,.5)}
+.ct::before{content:'';position:absolute;inset:calc(7 * var(--u));border-radius:calc(16 * var(--u));background:linear-gradient(155deg,#17181b,#08090a 45%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.ct-screen{position:absolute;left:calc(25 * var(--u));top:calc(20 * var(--u));width:calc(240 * var(--u));height:calc(400 * var(--u));overflow:hidden;background:#06080b}
+.ct-knob{position:absolute;left:calc(96 * var(--u));top:calc(401 * var(--u));width:calc(168 * var(--u));height:calc(168 * var(--u));border-radius:50%;z-index:2;
+  background:radial-gradient(circle at 40% 32%,#2b2c30,#1b1c1f 60%,#141517);box-shadow:inset 0 0 0 calc(2 * var(--u)) #303237,0 calc(5 * var(--u)) calc(14 * var(--u)) rgba(0,0,0,.65)}
+.ct-back{position:absolute;left:calc(28 * var(--u));top:calc(448 * var(--u));width:calc(50 * var(--u));height:calc(50 * var(--u));border-radius:50%;padding:0;
+  background:radial-gradient(circle at 40% 35%,#3a3438,#1d1b1e);border:calc(2 * var(--u)) solid #2f3034;box-sizing:border-box;color:#8a94a3}
+.ct-keys{position:absolute;left:100%;top:0;width:calc(7 * var(--u))}
+.ct-keys > *{position:absolute;left:0;width:100%;height:calc(52 * var(--u));border-radius:0 calc(4 * var(--u)) calc(4 * var(--u)) 0;background:#26272b;border:0;padding:0}
+.ct-keys > :nth-child(1){top:calc(52 * var(--u))}
+.ct-keys > :nth-child(2){top:calc(124 * var(--u))}
+.ct-keys > :nth-child(3){top:calc(196 * var(--u))}
+.ct-keys > :nth-child(4){top:calc(268 * var(--u))}
+.ct-keys > :nth-child(5){top:calc(352 * var(--u));height:calc(30 * var(--u))}

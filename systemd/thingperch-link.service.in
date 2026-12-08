@@ -1,0 +1,12 @@
+[Unit]
+Description=ThingPerch USB tunnel (reverse SSH to the device)
+After=thingperch-server.service
+Wants=thingperch-server.service
+
+[Service]
+ExecStart="@DIR@/bin/thingperch-link.sh"
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

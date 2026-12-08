@@ -1,0 +1,7 @@
+header:
+  version: 18
+
+local_conf_header:
+  lowmem: |
+    BB_NUMBER_THREADS = "10"
+    PARALLEL_MAKE = "-j 10"

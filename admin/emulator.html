@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThingPerch · Emulatore</title>
+<link rel="manifest" href="/emulator.webmanifest">
+<link rel="icon" href="/emulator-icon.png">
+<meta name="theme-color" content="#0b0d11">
+<link rel="stylesheet" href="/thing.css">
+<style>
+  :root{--bg:#161513;--text:#f5f1e6;--muted:#a9a395;--brand:#ffcc33}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif;display:flex;gap:44px;align-items:center;justify-content:center;flex-wrap:wrap;padding:20px;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:var(--text);cursor:pointer}
+  #screen iframe{display:block;border:0;width:480px;height:800px;transform-origin:0 0}
+  .ct-keys{width:calc(15 * var(--u)) !important}
+  .ct-keys button{font-size:12px;font-weight:600}
+  .ct button:active{background:var(--brand);color:#121212}
+  .ct-knob{display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+  .ct-knob button{background:transparent;border:0;border-radius:50%;color:var(--muted)}
+  .turn{width:44px;height:44px;font-size:28px;padding:0}
+  #knob{width:64px;height:64px;font-size:12px}
+  aside{max-width:300px;color:var(--muted)}
+  aside h1{color:var(--text);font-size:22px;margin:0 0 10px}
+  aside b{color:var(--text)}
+  kbd{border:1px solid #3a3d44;border-radius:5px;padding:0 6px;color:var(--text);font:12px ui-monospace,monospace}
+  label{display:flex;gap:8px;align-items:center;color:var(--text);cursor:pointer;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="ct" id="thing">
+  <div class="ct-screen" id="screen"><iframe id="dev" title="Schermo del dispositivo" src="__EMU__/?native=1"></iframe></div>
+  <div class="ct-keys" id="keys">
+    <button data-key="Digit1" title="Tasto 1">1</button><button data-key="Digit2" title="Tasto 2">2</button><button data-key="Digit3" title="Tasto 3">3</button><button data-key="Digit4" title="Tasto 4">4</button>
+    <button data-key="KeyM" title="Tasto accensione">⏻</button>
+  </div>
+  <div class="ct-knob">
+    <button class="turn" data-turn="-1" title="Gira a sinistra">‹</button>
+    <button id="knob" data-key="Enter" title="Premi la manopola">premi</button>
+    <button class="turn" data-turn="1" title="Gira a destra">›</button>
+  </div>
+  <button class="ct-back" id="back" data-key="Escape" title="Tasto indietro">↩</button>
+</div>
+<aside>
+  <h1>Emulatore</h1>
+  <p>Lo stesso schermo del dispositivo, da toccare o cliccare.</p>
+  <p>Manopola: frecce ‹ ›, oppure <kbd>←</kbd> <kbd>→</kbd> e rotella<br><kbd>1</kbd>–<kbd>4</kbd>: tasti laterali (1 volume su, 2 giù)<br><kbd>Esc</kbd>: tasto indietro</p>
+  <p><b>Le azioni sono vere:</b> volume, musica e app rapide agiscono su questo computer.</p>
+  <label><input type="checkbox" id="unplug"> Simula il cavo scollegato</label>
+  <label id="realRow" hidden><input type="checkbox" id="real"> Grandezza reale</label>
+  <label><input type="checkbox" id="full"> Schermo intero</label>
+  <p>Non riproduce la velocità del dispositivo né il suo carattere tipografico.</p>
+</aside>
+<script>
+const $=id=>document.getElementById(id),dev=$('dev'),win=()=>dev.contentWindow;
+// real size needs the diagonal of this screen in inches (?diag=14.6): the device panel is 51.9 mm wide
+const diag=Number(new URLSearchParams(location.search).get('diag'));
+if(diag>3){$('realRow').hidden=false;$('real').checked=localStorage.getItem('real')==='1'}
+$('real').onchange=()=>{localStorage.setItem('real',$('real').checked?'1':'0');fit()};
+function fit(){const real=diag>3&&$('real').checked,u=real?Math.hypot(screen.width,screen.height)/(diag*25.4)*51.9/240:Math.max(.9,Math.min(2.4,(innerHeight-40)/580));$('thing').style.setProperty('--u',u+'px');dev.style.transform='scale('+u/2+')'}
+addEventListener('resize',fit);fit();
+const turn=d=>win().dispatchEvent(new (win().WheelEvent)('wheel',{deltaX:120*d,cancelable:true}));
+const press=code=>{const key=code.startsWith('Digit')?code.slice(5):code==='KeyM'?'m':code;win().dispatchEvent(new (win().KeyboardEvent)('keydown',{code,key}))};
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>press(b.dataset.key));
+document.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>turn(+b.dataset.turn));
+$('thing').addEventListener('wheel',e=>{e.preventDefault();turn(Math.sign(e.deltaY||e.deltaX))},{passive:false});
+function keys(e){
+  const code=e.key==='Escape'?'Escape':/^[1-4]$/.test(e.key)?'Digit'+e.key:null;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}else if(code&&e.isTrusted){e.preventDefault();if(e.target.ownerDocument===document)press(code)}
+}
+addEventListener('keydown',keys);
+$('full').onchange=()=>{$('full').checked?document.documentElement.requestFullscreen():document.exitFullscreen()};
+document.addEventListener('fullscreenchange',()=>{$('full').checked=!!document.fullscreenElement;fit()});
+// keep the screen on while the emulator is in front
+const awake=()=>{if(!document.hidden&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};
+awake();document.addEventListener('visibilitychange',awake);
+// follow changes made on the computer
+let version=null;
+setInterval(async()=>{try{const v=await (await fetch('/emulator-version')).json();
+  if(version){if(v.shell!==version.shell)location.reload();else if(v.page!==version.page)win().location.reload()}
+  version=v}catch(e){}},2000);
+// unplugged = the page's requests fail, as when the tunnel is down
+let realFetch=null;
+function plug(){const w=win();if(!realFetch)return;w.fetch=$('unplug').checked?()=>w.Promise.reject(new Error('unplugged')):realFetch}
+dev.onload=()=>{realFetch=win().fetch.bind(win());win().addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft')keys(e)});plug()};
+$('unplug').onchange=plug;
+</script>
+</body>
+</html>

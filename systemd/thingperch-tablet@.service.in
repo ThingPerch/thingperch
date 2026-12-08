@@ -1,0 +1,11 @@
+[Unit]
+Description=ThingPerch emulator on the Android tablet %i (adb reverse)
+After=thingperch-server.service
+
+[Service]
+ExecStart="@DIR@/bin/tablet-link.sh" %i
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

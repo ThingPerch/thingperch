@@ -1,0 +1,142 @@
+[
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 38.0,
+   "height": 8.0,
+   "base": [
+    0,
+    0,
+    0
+   ],
+   "axis": "Z",
+   "operation": "new"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 33.02,
+   "height": 4.81,
+   "base": [
+    0,
+    0,
+    4.19
+   ],
+   "axis": "Z",
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.03,
+   "height": 2.8,
+   "base": [
+    0,
+    0,
+    1.4
+   ],
+   "axis": "Z",
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.56,
+   "height": 10.0,
+   "base": [
+    0,
+    0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.97,
+   "width": 5.97,
+   "height": 2.8,
+   "corner": [
+    -12.035,
+    -2.985,
+    1.4
+   ],
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.97,
+   "width": 5.97,
+   "height": 2.8,
+   "corner": [
+    6.065,
+    -2.985,
+    1.4
+   ],
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 10.0,
+   "base": [
+    0,
+    -11.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.2,
+   "height": 2.21,
+   "base": [
+    0,
+    -11.0,
+    1.99
+   ],
+   "axis": "Z",
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 10.0,
+   "base": [
+    0,
+    11.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.2,
+   "height": 2.21,
+   "base": [
+    0,
+    11.0,
+    1.99
+   ],
+   "axis": "Z",
+   "operation": "cut"
+  }
+ }
+]

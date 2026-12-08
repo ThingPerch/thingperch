@@ -1,0 +1,7 @@
+{
+  "uuid": "thingperch-focus@local",
+  "name": "ThingPerch focus",
+  "description": "Exposes org.thingperch.Focus.ActivateApp(desktopId) on the session bus: raises the app's window if it is running, launches it otherwise (the same as clicking its icon in the taskbar).",
+  "shell-version": ["46"],
+  "version": 1
+}

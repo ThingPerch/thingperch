@@ -1,0 +1,14 @@
+settings*.json
+*.log
+.env
+spotify.json
+pagedata.json
+__pycache__/
+*.pyc
+*.bak
+hardware/mount/mesh/
+design/archivio/
+design/anteprima-*.png
+image/meta-thingperch/recipes-extended/thingperch-ui/files/dashboard.html
+hardware/stand/
+design/build.py

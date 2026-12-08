@@ -1,0 +1,13 @@
+[Unit]
+Description=device daemon
+Requires=opt-overlay@thingperch.service
+After=opt-overlay@thingperch.service
+
+[Service]
+Type=simple
+ExecStart=/opt/thingperch/daemon/kioskd.current
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThingPerch</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%23121212%22%2F%3E%3Cpath%20d%3D%22M388%20156l86%2044-86%2044z%22%20fill%3D%22%23ff8a3d%22%2F%3E%3Crect%20x%3D%2296%22%20y%3D%2266%22%20width%3D%22300%22%20height%3D%22380%22%20rx%3D%2233%22%20fill%3D%22%23ffcc33%22%2F%3E%3Crect%20x%3D%22167%22%20y%3D%22124%22%20width%3D%22158%22%20height%3D%22264%22%20rx%3D%2218%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%22284%22%20cy%3D%22169%22%20r%3D%2215%22%20fill%3D%22%23ffcc33%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="/thing.css">
+<style>
+  :root{--bg:#161513;--side:#121212;--card:rgba(255,236,200,.05);--line:rgba(255,236,200,.1);--text:#f5f1e6;--muted:#a9a395;--dim:#75705f;--brand:#ffcc33;--ok:#5cd18b;--bad:#ff6159}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 Inter,system-ui,sans-serif;display:grid;grid-template-columns:240px 1fr;height:100vh;overflow:hidden}
+  svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 18px;cursor:pointer;font-weight:600}
+  button:hover{border-color:rgba(255,255,255,.22)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  button.primary{background:var(--brand);border-color:var(--brand);color:var(--side);font-weight:700}
+  button:disabled{opacity:.4;cursor:default}
+  button.icon{padding:5px 9px;line-height:1;border-radius:8px}
+
+  aside{background:var(--side);display:flex;flex-direction:column;padding:26px 12px 16px}
+  .logo{display:flex;align-items:center;gap:10px;padding:0 12px;font-size:20px;font-weight:700;margin-bottom:30px}
+  .logo img{width:34px;height:34px}
+  nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:var(--muted);font-size:15px;font-weight:500;padding:10px 16px;margin-bottom:8px}
+  nav button.on{background:rgba(255,204,51,.14);color:var(--text);font-weight:600}
+  nav button.on svg{color:var(--brand)}
+  .emu{margin-top:auto;margin-bottom:10px;text-align:center;color:var(--muted);text-decoration:none;font-weight:600;border:1px solid var(--line);border-radius:12px;padding:9px}
+  .emu:hover{color:var(--text);border-color:var(--brand)}
+  #status{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  #status i{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
+  #status.on i{background:var(--ok)}
+  .flash{margin-top:8px;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:12px;padding:7px;cursor:pointer}
+  .flash:hover{color:var(--text);border-color:var(--brand)}
+  .burn{margin-top:4px;background:none;border:0;color:var(--dim);font:inherit;font-size:11px;cursor:pointer;text-decoration:underline}
+  #fwstep{margin-top:6px;color:var(--muted);font-size:12px;text-align:center}
+  #status b{display:block;font-size:13px}
+  #status small{display:block;color:var(--muted);font-size:12px}
+
+  main{min-width:0;overflow:auto;padding:30px 32px}
+  section.view{display:none}
+  section.view.on{display:block}
+  h1{font-size:26px;margin:0 0 4px}
+  h2{font-size:15px;margin:0 0 12px}
+  .intro{color:var(--muted);margin:0 0 24px}
+  .note{color:var(--muted);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .cols{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+  .cols>.grow{flex:1;min-width:340px;max-width:640px}
+  .chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:5px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+  .chip.on{color:var(--text);border-color:rgba(30,215,96,.4);background:rgba(30,215,96,.09)}
+  .chip.on::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ok)}
+
+  /* pages */
+  .pg{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 16px;margin-bottom:10px}
+  .pg>div{flex:1;min-width:0}
+  .pg b{font-size:15px}
+  .pg small{display:block;color:var(--muted);font-size:13px}
+  .pg.off b{color:var(--muted)}
+  .pg.over,.row.over{border-color:var(--brand)}
+  .handle{cursor:grab;color:var(--dim);user-select:none;font-size:18px}
+  input.switch{appearance:none;width:40px;height:22px;border-radius:11px;background:rgba(255,255,255,.14);position:relative;cursor:pointer;margin:0;flex:none;transition:background .2s}
+  input.switch::after{content:'';position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:var(--text);transition:left .2s}
+  input.switch:checked{background:var(--brand)}
+  input.switch:checked::after{left:20px}
+  .device{width:300px;text-align:center;position:sticky;top:0}
+
+  h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px}
+  h3:first-child{margin-top:0}
+  .tag2{font-size:11px;font-weight:600;color:var(--brand);border:1px solid rgba(255,204,51,.4);border-radius:99px;padding:1px 8px;margin-left:8px}
+  .editor{display:flex;gap:8px;margin:-4px 0 12px 16px;align-items:flex-start}
+  .editor textarea,.editor input{flex:1;font:inherit;color:var(--text);background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;padding:8px 12px;resize:vertical}
+
+  .ct-screen iframe{border:0;width:480px;height:800px;transform:scale(.5);transform-origin:0 0;pointer-events:none}
+
+  /* quick links */
+  input[type=text],input[type=password]{width:100%;font:inherit;color:var(--text);background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  .row{display:grid;grid-template-columns:18px 40px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+  .row.hidden{opacity:.5}
+  .row .ic img,.row .ic .badge{width:36px;height:36px}
+  .row .fields{display:flex;flex-direction:column;gap:6px;min-width:0}
+  input.cmd{font:12.5px ui-monospace,monospace;color:#c3cad4}
+  .row .actions{display:flex;gap:4px}
+  .mode{font-size:12px;color:var(--muted)}
+  .mode b{color:var(--ok);font-weight:600}
+  .empty-list{color:var(--muted);padding:18px;text-align:center}
+  .badge{display:flex;align-items:center;justify-content:center;border-radius:9px;background:rgba(255,255,255,.12);font-weight:700}
+  .side-card{width:300px}
+  #search{margin-bottom:10px}
+  #apps{max-height:calc(100vh - 300px);min-height:200px;overflow:auto;margin:0 -8px;padding:0 8px}
+  .app{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:10px;cursor:pointer}
+  .app:hover{background:var(--card)}
+  .app img,.app .badge{width:30px;height:30px}
+  .app .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app small{color:var(--muted);display:block;font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+  .app .tag{font-size:13px;color:var(--brand)}
+  .bar{display:flex;gap:10px;align-items:center;margin-top:20px;position:sticky;bottom:-30px;background:var(--bg);padding:12px 0}
+  #msg{color:var(--muted)} #msg.err{color:var(--bad)} #msg.ok{color:var(--ok)}
+
+  /* agent */
+  .ag{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px;cursor:pointer}
+  .ag.on{border-color:var(--brand)}
+  .ag input{accent-color:var(--brand)}
+  .ag small{display:block;color:var(--muted)}
+  #agClaude,#agCustom{margin-top:16px}
+  #agCustom label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  #agCustom input{margin-bottom:16px}
+
+  /* spotify */
+  #spForm label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  #spForm input{margin-bottom:18px}
+  #spForm .btns{display:flex;gap:12px}
+
+  @media(max-width:760px){body{grid-template-columns:1fr;height:auto;overflow:auto}aside{padding:14px 12px}nav{display:flex;gap:6px}#status{margin-top:10px}.cols>.grow{min-width:0}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%23121212%22%2F%3E%3Cpath%20d%3D%22M388%20156l86%2044-86%2044z%22%20fill%3D%22%23ff8a3d%22%2F%3E%3Crect%20x%3D%2296%22%20y%3D%2266%22%20width%3D%22300%22%20height%3D%22380%22%20rx%3D%2233%22%20fill%3D%22%23ffcc33%22%2F%3E%3Crect%20x%3D%22167%22%20y%3D%22124%22%20width%3D%22158%22%20height%3D%22264%22%20rx%3D%2218%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%22284%22%20cy%3D%22169%22%20r%3D%2215%22%20fill%3D%22%23ffcc33%22%2F%3E%3C%2Fsvg%3E" alt="">ThingPerch</div>
+  <nav>
+    <button data-view="pages" class="on"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3z M8 20h8 M12 16v4"/></svg>Pagine</button>
+    <button data-view="agent"><svg viewBox="0 0 24 24"><path d="M5 8l4 4-4 4 M12 17h7 M3 3h18v18H3z"/></svg>Agente</button>
+    <button data-view="links"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg>App rapide</button>
+    <button data-view="spotify"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>Spotify</button>
+  </nav>
+  <a class="emu" href="/emulator" target="_blank">Apri l’emulatore</a>
+  <div id="status"><i></i><span><b>…</b><small>in attesa</small></span></div>
+  <button id="flash" class="flash" hidden>Aggiorna firmware</button>
+  <div id="fwstep" hidden></div>
+  <button id="burn" class="burn" hidden>burn mode (emergenza)</button>
+</aside>
+
+<main>
+  <section class="view on" id="v-pages">
+    <h1>Pagine</h1>
+    <p class="intro">Scegli cosa mostrare sul dispositivo. La manopola le scorre in quest’ordine.</p>
+    <div class="cols">
+      <div class="grow"><div id="pages"></div><p class="note">Si salva subito. <span id="pmsg"></span></p><p class="note">Le estensioni sono cartelle in <code>~/.config/thingperch/extensions</code>: la guida è in <code>docs/SDK.md</code>.</p></div>
+      <div class="device"><div class="ct"><div class="ct-screen"><iframe id="preview" title="Anteprima del dispositivo" tabindex="-1"></iframe></div><div class="ct-keys"><i></i><i></i><i></i><i></i><i></i></div><i class="ct-knob"></i><i class="ct-back"></i></div><p class="note">Anteprima della prima pagina attiva</p></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-agent">
+    <h1>Coding agent</h1>
+    <p class="intro">Scegli quale assistente mostrare nella sua pagina: contesto, limiti di utilizzo e sessioni.</p>
+    <div class="cols"><div class="grow">
+      <div id="agList"></div>
+      <div class="card" id="agClaude" hidden>
+        <h2>Collegamento a Claude Code <span id="agHooks" class="chip"></span></h2>
+        <p class="note" style="margin-top:0">Aggiunge a <code>~/.claude/settings.json</code> uno script che annota gli eventi (senza i testi delle chat). Le altre impostazioni restano, e ne conservo una copia.</p>
+        <button type="button" class="primary" id="agConnect">Collega</button> <button type="button" id="agDisconnect">Scollega</button>
+      </div>
+      <form class="card" id="agCustom" hidden>
+        <h2>Altro agente</h2>
+        <label for="agName">Nome</label><input type="text" id="agName" maxlength="20" placeholder="Es. Gemini">
+        <label for="agCmd">Comando che stampa i dati</label><input type="text" id="agCmd" class="cmd" placeholder="sh /percorso/dati.sh" spellcheck="false">
+        <button class="primary">Salva</button>
+        <p class="note">Il formato è descritto in <code>docs/AGENTS.md</code>. Il comando gira sul computer con il tuo utente.</p>
+      </form>
+      <p class="note" id="agMsg"></p>
+    </div></div>
+  </section>
+
+  <section class="view" id="v-links">
+    <h1>App rapide</h1>
+    <p class="intro">Fino a otto app. I comandi restano su questo computer: il dispositivo riceve solo nomi e icone.</p>
+    <p><span id="ext" class="chip">…</span></p>
+    <div class="cols">
+      <div class="grow"><div id="list"></div><button id="addCustom">+ Comando personalizzato</button></div>
+      <div class="card side-card"><h2>App installate</h2><input type="text" id="search" placeholder="Cerca…" autocomplete="off"><div id="apps"></div></div>
+    </div>
+    <div class="bar"><button class="primary" id="save" disabled>Salva</button><button id="revert" disabled>Annulla modifiche</button><span id="msg"></span></div>
+  </section>
+
+  <section class="view" id="v-spotify">
+    <h1>Spotify</h1>
+    <p class="intro">La ricerca richiede Spotify Premium. Le chiavi restano solo su questo computer.</p>
+    <p><span id="spState" class="chip">…</span></p>
+    <div class="cols"><div class="grow">
+      <form id="spForm" class="card">
+        <label for="spId">Client ID</label><input type="text" id="spId" placeholder="incolla il Client ID" autocomplete="off" spellcheck="false">
+        <label for="spSecret">Client Secret</label><input type="password" id="spSecret" placeholder="incolla il Client Secret" autocomplete="off">
+        <div class="btns"><button class="primary">Salva e prova</button><button type="button" id="spDel">Cancella chiavi</button></div>
+      </form>
+      <p class="note">Dove trovarle: developer.spotify.com/dashboard, nelle impostazioni della tua app. Non vengono mai mostrate di nuovo.</p>
+      <p class="note" id="spMsg"></p>
+      <div class="card" style="margin-top:20px">
+        <h2>Ascolto sugli altri dispositivi</h2>
+        <p class="note" style="margin-top:0">Mostra sul dispositivo quello che stai ascoltando su telefono o casse, anche con Spotify chiuso sul computer, e lo controlla. Serve il tuo accesso, una volta sola.</p>
+        <p><span id="spLink" class="chip">…</span></p>
+        <button type="button" class="primary" id="spLogin">Accedi con Spotify</button> <button type="button" id="spLogout">Scollega</button>
+        <p class="note">Nella tua app su developer.spotify.com il «Redirect URI» deve essere <code>http://127.0.0.1:28751/spotify/callback</code>.</p>
+      </div>
+    </div></div>
+  </section>
+</main>
+
+<script>
+const TOKEN='__TOKEN__';
+const $=id=>document.getElementById(id);
+// Update: the service reboots the device into fastboot, writes the last build and boots it; we follow its steps.
+let fwPoll=null;
+async function followUpdate(){clearTimeout(fwPoll);let j;try{j=await api('/api/device/update')}catch(e){return}
+  const box=$('fwstep');box.hidden=j.state==='idle';box.textContent=j.state==='error'?'Aggiornamento non riuscito: '+(j.detail||j.step):j.state==='done'?'Firmware aggiornato':'Aggiornamento: '+j.step+'…';
+  $('flash').disabled=j.state==='running';if(j.state==='running')fwPoll=setTimeout(followUpdate,2000)}
+$('flash').onclick=async()=>{
+  if(!confirm('Aggiornare il firmware del dispositivo?\n\nViene installata l\u2019ultima versione compilata. Il dispositivo si riavvia da solo e torna operativo in circa 4 minuti: non staccare il cavo nel frattempo.'))return;
+  try{await api('/api/device/update',{method:'POST'});followUpdate()}catch(e){$('fwstep').hidden=false;$('fwstep').textContent=e.message||'non riuscito'}};
+$('burn').onclick=async()=>{
+  if(!confirm('Riavviare il dispositivo in burn mode?\n\nSolo per emergenze o per riscrivere il bootloader: poi serve flashare dal terminale (just flash-burn) e staccare e riattaccare il cavo. Per annullare basta staccare e riattaccare il cavo.'))return;
+  const s=$('status').querySelector('small');try{await api('/api/device/flashmode',{method:'POST'});s.textContent='riavvio in burn mode…'}catch(e){s.textContent=e.message||'non riuscito'}};
+followUpdate();
+const api=(path,opt={})=>fetch(path,{...opt,headers:{'X-CT-Token':TOKEN,...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})}}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('errore '+r.status));return j});
+
+// shell-like split/quote, same rules as the server
+function splitArgs(str){const out=[];let cur='',q=null,has=false;for(let i=0;i<str.length;i++){const c=str[i];
+  if(q){if(c===q)q=null;else if(c==='\\'&&q==='"'&&i+1<str.length)cur+=str[++i];else cur+=c}
+  else if(c==='"'||c==="'"){q=c;has=true}
+  else if(/\s/.test(c)){if(cur||has){out.push(cur);cur='';has=false}}
+  else if(c==='\\'&&i+1<str.length)cur+=str[++i];else cur+=c}
+  if(cur||has)out.push(cur);return out}
+const quote=a=>/^[\w@%+=:,.\/-]+$/.test(a)?a:'"'+a.replace(/(["\\])/g,'\\$1')+'"';
+
+let items=[],saved='',installed=[],extOn=false,dragFrom=null;
+const snapshot=()=>JSON.stringify(items.map(x=>({id:x.id,name:x.name,icon:x.icon||'',desktop:x.desktop||'',newWindow:!!x.newWindow,cmd:splitArgs(x.cmdText)})));
+const dirty=()=>snapshot()!==saved;
+
+function iconEl(name,label,cls){
+  const wrap=document.createElement('span');
+  const badge=()=>{const b=document.createElement('span');b.className='badge';b.textContent=(label||'?').charAt(0).toUpperCase();return b};
+  if(name&&/^[\w.+-]+$/.test(name)){const im=document.createElement('img');im.alt='';im.src='/api/icon?name='+encodeURIComponent(name);im.onerror=()=>{im.replaceWith(badge())};wrap.appendChild(im)}
+  else wrap.appendChild(badge());
+  wrap.style.display='contents';return wrap}
+
+function markDirty(){const d=dirty();$('save').disabled=!d;$('revert').disabled=!d;if(d)setMsg('Modifiche non salvate');else setMsg('')}
+function setMsg(t,cls=''){const m=$('msg');m.textContent=t;m.className=cls}
+
+function modeText(it){return it.newWindow?'avvia il comando':(extOn?'<b>porta in primo piano</b> se aperta':'porta in primo piano (estensione non attiva: avvia il comando)')}
+function renderList(){
+  const l=$('list');l.innerHTML='';
+  if(!items.length){l.innerHTML='<div class="empty-list">Nessuna app. Aggiungine una dall\'elenco a destra.</div>';return}
+  items.forEach((it,i)=>{
+    const row=document.createElement('div');row.className='row'+(i>=8?' hidden':'');if(i>=8)row.title='Non visibile sul dispositivo (oltre le prime 8)';
+    const handle=document.createElement('div');handle.className='handle';handle.textContent='≡';handle.title='Trascina per riordinare';
+    const ic=document.createElement('div');ic.className='ic';ic.appendChild(iconEl(it.icon,it.name));
+    const f=document.createElement('div');f.className='fields';
+    const nm=document.createElement('input');nm.type='text';nm.value=it.name;nm.maxLength=30;nm.placeholder='Nome';nm.oninput=()=>{it.name=nm.value;markDirty()};
+    const cm=document.createElement('input');cm.type='text';cm.className='cmd';cm.value=it.cmdText;cm.placeholder='Comando';cm.spellcheck=false;cm.oninput=()=>{it.cmdText=cm.value;markDirty()};
+    const mode=document.createElement('div');mode.className='mode';
+    if(it.desktop){
+      const lb=document.createElement('label');lb.className='mode';lb.style.cursor='pointer';
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!it.newWindow;cb.style.marginRight='6px';
+      cb.onchange=()=>{it.newWindow=cb.checked;txt.innerHTML=modeText(it);markDirty()};
+      const txt=document.createElement('span');txt.innerHTML=modeText(it);
+      const sep=document.createElement('span');sep.textContent='  ·  ';
+      const nw=document.createElement('span');nw.textContent='nuova finestra ogni volta';
+      lb.append(cb,nw,sep,txt);mode.appendChild(lb);
+    }else mode.textContent='Avvia il comando';
+    f.append(nm,cm,mode);
+    const act=document.createElement('div');act.className='actions';
+    const up=document.createElement('button');up.className='icon';up.textContent='↑';up.title='Su';up.disabled=i===0;up.onclick=()=>move(i,i-1);
+    const dn=document.createElement('button');dn.className='icon';dn.textContent='↓';dn.title='Giù';dn.disabled=i===items.length-1;dn.onclick=()=>move(i,i+1);
+    const rm=document.createElement('button');rm.className='icon';rm.textContent='✕';rm.title='Rimuovi';rm.onclick=()=>{items.splice(i,1);refresh()};
+    act.append(up,dn,rm);
+    row.append(handle,ic,f,act);
+    // drag & drop from the handle only (so the text fields stay selectable)
+    handle.addEventListener('mousedown',()=>{row.draggable=true});
+    row.addEventListener('dragstart',e=>{dragFrom=i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(i))});
+    row.addEventListener('dragend',()=>{row.draggable=false;dragFrom=null;[...l.children].forEach(c=>c.classList.remove('over'))});
+    row.addEventListener('dragover',e=>{if(dragFrom!==null){e.preventDefault();row.classList.add('over')}});
+    row.addEventListener('dragleave',()=>row.classList.remove('over'));
+    row.addEventListener('drop',e=>{e.preventDefault();if(dragFrom!==null&&dragFrom!==i)move(dragFrom,i)});
+    l.appendChild(row);
+  });
+}
+function renderApps(){
+  const q=$('search').value.trim().toLowerCase(),box=$('apps');box.innerHTML='';
+  const have=new Set(items.map(x=>x.desktop).filter(Boolean));
+  installed.filter(a=>!q||a.name.toLowerCase().includes(q)||a.desktop.toLowerCase().includes(q)).forEach(a=>{
+    const r=document.createElement('div');r.className='app';
+    const ic=document.createElement('div');ic.appendChild(iconEl(a.icon,a.name));
+    const t=document.createElement('div');const n=document.createElement('div');n.className='nm';n.textContent=a.name;const s=document.createElement('small');s.textContent=a.desktop;t.append(n,s);
+    const tag=document.createElement('div');tag.className='tag';tag.textContent=have.has(a.desktop)?'aggiunta':'+';
+    r.append(ic,t,tag);r.onclick=()=>addApp(a);box.appendChild(r)});
+}
+function refresh(){renderList();renderApps();markDirty()}
+function move(a,b){if(b<0||b>=items.length)return;const [x]=items.splice(a,1);items.splice(b,0,x);refresh()}
+function uniqueId(base){let id=base.toLowerCase().replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,34)||'app',n=2,c=id;const ids=new Set(items.map(x=>x.id));while(ids.has(c))c=id+'-'+(n++);return c}
+function addApp(a){if(items.some(x=>x.desktop===a.desktop)){setMsg(a.name+' è già nell\'elenco.');return}items.push({id:uniqueId(a.desktop.replace(/\.desktop$/,'')),name:a.name.slice(0,30),icon:a.icon,desktop:a.desktop,cmdText:a.cmd.map(quote).join(' ')});refresh();setTimeout(()=>{$('list').lastElementChild&&$('list').lastElementChild.scrollIntoView({block:'nearest'})},0)}
+$('addCustom').onclick=()=>{items.push({id:uniqueId('custom'),name:'Nuovo',icon:'',desktop:'',cmdText:''});refresh();const r=$('list').lastElementChild;if(r){r.querySelector('input').focus();r.querySelector('input').select()}};
+$('search').oninput=renderApps;
+
+$('save').onclick=async()=>{
+  const payload=items.map(x=>({id:x.id,name:x.name.trim(),...(x.icon?{icon:x.icon}:{}),...(x.desktop?{desktop:x.desktop}:{}),newWindow:!!x.newWindow&&!!x.desktop,cmd:splitArgs(x.cmdText)}));
+  const bad=payload.find(p=>!p.name||!p.cmd.length);
+  if(bad){setMsg('Ogni app ha bisogno di un nome e di un comando.','err');return}
+  $('save').disabled=true;setMsg('Salvataggio…');
+  try{const r=await api('/api/shortcuts',{method:'PUT',body:JSON.stringify({shortcuts:payload})});saved=snapshot();markDirty();setMsg('Salvato ('+r.count+' app). Il dispositivo le mostra quando entri nella schermata.','ok')}
+  catch(e){$('save').disabled=false;setMsg(e.message,'err')}
+};
+$('revert').onclick=()=>load();
+addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
+
+const PAGE_INFO={claude:['Coding agent','contesto, limiti e sessioni del tuo assistente'],spotify:['Spotify','brano e ricerca'],links:['App rapide','apri programmi dal dispositivo'],
+  clock:['Orologio','ora e data del computer'],pc:['Stato PC','CPU, GPU, memoria, disco, rete, batteria'],timer:['Timer','5, 15 o 25 minuti'],
+  weather:['Meteo','oggi e prossimi giorni (servizio esterno Open-Meteo)'],calendar:['Calendario','il mese in corso'],analog:['Orologio analogico','quadrante a lancette'],
+  progress:['Avanzamento','quanto è passato di giorno, settimana, mese e anno'],stopwatch:['Cronometro','con i giri'],breathe:['Respira','respirazione guidata'],
+  counter:['Contatore','tocca per contare'],worldclock:['Orologi del mondo','l’ora in altre città'],countdown:['Conto alla rovescia','quanto manca a una data'],
+  pomodoro:['Pomodoro','25 minuti di lavoro e 5 di pausa'],water:['Acqua','conta i bicchieri di oggi'],wordclock:['Ora a parole','l’ora scritta in lettere'],moon:['Luna','la fase di stasera'],
+  home:['Home','orologio, meteo, musica e stato del computer'],system:['Sistema','grafici di processore, grafica e rete, memoria e disco'],music:['Musica','lettore, orologio e previsioni'],
+  focus:['Concentrazione','pomodoro, nota e orologio'],world:['Mondo','orologi, meteo ora per ora e calendario'],deck:['Comandi','le tue app, muto, microfono, blocco e schermo'],
+  github:['GitHub','richieste da rivedere e le tue, tramite il programma gh'],note:['Nota','un promemoria scritto da qui'],checklist:['Cose da fare','la scrivi qui, la spunti sul dispositivo'],processes:['Processi','i programmi più pesanti']};
+const EDIT={countdown:['countdown','Data e titolo, es. 2027-01-01 Capodanno','input'],weather:['city','Città (es. Napoli)','input'],note:['note','Testo della nota','textarea'],checklist:['list','Una voce per riga, massimo 8','textarea']};
+let pages=[],extensions=[],pageData={},pageFrom=null;
+function movePage(a,b){pages.splice(b,0,...pages.splice(a,1));savePages()}
+function editor(id){
+  const [key,hint,tag]=EDIT[id],box=document.createElement('div');box.className='editor';
+  const f=document.createElement(tag);f.placeholder=hint;f.value=pageData[key]||'';if(tag==='textarea')f.rows=3;f.oninput=()=>{pageData[key]=f.value};
+  const b=document.createElement('button');b.textContent='Salva';
+  b.onclick=async()=>{b.disabled=true;try{const r=await api('/api/pagedata',{method:'PUT',body:JSON.stringify({[key]:f.value})});if(r.city!==undefined)f.value=pageData.city=r.city;$('pmsg').textContent='Salvato.'}
+    catch(e){$('pmsg').textContent='Non salvato: '+e.message}b.disabled=false};
+  box.append(f,b);return box;
+}
+function renderPages(){
+  const box=$('pages');box.innerHTML='';
+  const on=pages.filter(p=>p.on),off=pages.filter(p=>!p.on);
+  const heading=t=>{const h=document.createElement('h3');h.textContent=t;box.appendChild(h)};
+  const row=p=>{
+    const ext=p.id.startsWith('ext:')&&extensions.find(e=>'ext:'+e.id===p.id),[name,desc]=ext?[ext.name,ext.description]:PAGE_INFO[p.id],i=pages.indexOf(p),k=on.indexOf(p);
+    const r=document.createElement('div');r.className='pg'+(p.on?'':' off');
+    r.innerHTML=(p.on?'<span class="handle" title="Trascina per riordinare">≡</span>':'')+'<div><b></b><small></small></div>'+(p.on?'<button class="icon" title="Prima">↑</button><button class="icon" title="Dopo">↓</button>':'')+'<input type="checkbox" class="switch">';
+    r.querySelector('b').textContent=name;r.querySelector('small').textContent=desc;
+    if(ext){const t=document.createElement('span');t.className='tag2';t.textContent='estensione';r.querySelector('b').after(t)}
+    const cb=r.querySelector('input');cb.setAttribute('aria-label','mostra '+name);cb.checked=p.on;
+    cb.onchange=()=>{
+      if(cb.checked&&ext&&ext.commands.length&&!confirm('«'+name+'» potrà eseguire sul computer, con il tuo utente:\n\n'+ext.commands.join('\n')+'\n\nAttivala solo se ti fidi di chi l’ha scritta.')){cb.checked=false;return}
+      p.on=cb.checked;pages.splice(pages.indexOf(p),1);pages.splice(pages.filter(x=>x.on).length,0,p);savePages()};
+    if(p.on){const [up,dn]=r.querySelectorAll('button');
+      up.disabled=k===0;dn.disabled=k===on.length-1;up.onclick=()=>movePage(i,pages.indexOf(on[k-1]));dn.onclick=()=>movePage(i,pages.indexOf(on[k+1]));
+      r.querySelector('.handle').onmousedown=()=>{r.draggable=true};
+      r.ondragstart=e=>{pageFrom=i;e.dataTransfer.setData('text/plain',String(i))};
+      r.ondragend=()=>{r.draggable=false;pageFrom=null;[...box.children].forEach(c=>c.classList.remove('over'))};
+      r.ondragover=e=>{if(pageFrom!==null){e.preventDefault();r.classList.add('over')}};
+      r.ondragleave=()=>r.classList.remove('over');
+      r.ondrop=e=>{e.preventDefault();if(pageFrom!==null&&pageFrom!==i)movePage(pageFrom,i)};
+    }
+    box.appendChild(r);if(p.on&&EDIT[p.id])box.appendChild(editor(p.id));
+  };
+  heading('Sul dispositivo');on.forEach(row);
+  if(off.length){heading('Disponibili');off.forEach(row)}
+}
+async function savePages(){
+  renderPages();
+  try{pages=(await api('/api/pages',{method:'PUT',body:JSON.stringify({pages})})).pages;renderPages();$('pmsg').textContent='Salvato.'}
+  catch(e){$('pmsg').textContent='Non salvato: '+e.message+' (ricarica la pagina)'}
+}
+Promise.all([api('/api/pages'),api('/api/pagedata')]).then(([r,d])=>{pages=r.pages;extensions=r.extensions;pageData=d;renderPages()}).catch(e=>{$('pmsg').textContent=e.message});
+
+function spShow(on){const c=$('spState');c.textContent=on?'chiavi salvate':'non configurata';c.className='chip'+(on?' on':'')}
+function spLinked(on){const c=$('spLink');c.textContent=on?'collegato':'non collegato';c.className='chip'+(on?' on':'');$('spLogin').hidden=on;$('spLogout').hidden=!on}
+$('spLogin').onclick=async()=>{try{location.href=(await api('/api/spotify/login',{method:'POST'})).url}catch(x){$('spMsg').textContent=x.message}};
+$('spLogout').onclick=async()=>{try{spLinked((await api('/api/spotify/user',{method:'DELETE'})).linked)}catch(x){$('spMsg').textContent=x.message}};
+api('/api/spotify').then(r=>(spLinked(r.linked),spShow(r.configured))).catch(e=>{$('spMsg').textContent=e.message});
+$('spForm').onsubmit=async e=>{
+  e.preventDefault();$('spMsg').textContent='Prova in corso…';
+  try{const r=await api('/api/spotify',{method:'PUT',body:JSON.stringify({id:$('spId').value,secret:$('spSecret').value})});
+    $('spId').value=$('spSecret').value='';spShow(r.configured);const t=r.test;
+    $('spMsg').textContent=t.ok?'Funziona: la ricerca di prova ha trovato '+t.count+' brani.':
+      t.reason==='bad-keys'?'Spotify rifiuta le chiavi (errore '+t.status+'): ricontrollale.':
+      t.reason==='search-refused'?'Chiavi accettate, ma la ricerca è stata rifiutata (errore '+t.status+'): serve anche l\'accesso con Spotify.':
+      'Chiavi salvate, ma Spotify non è raggiungibile.'}
+  catch(x){$('spMsg').textContent=x.message}
+};
+$('spDel').onclick=async()=>{if(!confirm('Cancellare le chiavi di Spotify da questo computer?'))return;
+  try{spShow((await api('/api/spotify',{method:'DELETE'})).configured);$('spMsg').textContent='Chiavi cancellate.'}catch(x){$('spMsg').textContent=x.message}};
+
+/* sections, live preview (the device page itself, only while the Pages section is open) and device status */
+let previewPath='';
+function showPreview(){const f=$('preview'),on=$('v-pages').classList.contains('on')&&!document.hidden;
+  const src=on&&previewPath?previewPath+'?native=1&preview=1':'about:blank';if(f.getAttribute('src')!==src)f.setAttribute('src',src)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.view));showPreview()});
+document.addEventListener('visibilitychange',showPreview);
+async function pollStatus(){
+  const st=$('status');
+  try{const r=await api('/api/status');previewPath=r.preview;st.className=r.device?'on':'';
+    st.querySelector('b').textContent=r.device?'Dispositivo collegato':'Dispositivo non collegato';
+    st.querySelector('small').textContent=r.device?'via cavo USB':'controlla il cavo';$('flash').hidden=$('burn').hidden=!r.device;showPreview()}
+  catch(e){st.className='';st.querySelector('b').textContent='Servizio non raggiungibile';st.querySelector('small').textContent='ricarica la finestra'}
+  setTimeout(pollStatus,3000);
+}
+pollStatus();
+
+/* which coding agent the agent page shows */
+let ag=null;
+const AG=[['auto','Automatico','quello usato più di recente'],['claude','Claude Code','contesto, limiti, sessioni e avviso di attesa'],['codex','Codex','contesto, limiti e sessioni, senza avviso di attesa'],['custom','Altro agente','i dati li fornisce un tuo comando']];
+function agShow(r){
+  ag=r;const box=$('agList');box.innerHTML='';
+  AG.forEach(([id,name,desc])=>{const l=document.createElement('label');l.className='ag'+(r.agent===id?' on':'');
+    l.innerHTML='<input type="radio" name="ag"><span><b></b><small></small></span>';
+    const i=l.querySelector('input');i.checked=r.agent===id;l.querySelector('b').textContent=name;
+    l.querySelector('small').textContent=desc+(id in r.installed?(r.installed[id]?'':' · non trovato su questo computer'):'')+(id==='auto'&&r.agent==='auto'?' · ora: '+r.active:'');
+    i.onchange=()=>agPick(id);box.appendChild(l)});
+  $('agClaude').hidden=!(r.agent==='claude'||(r.agent==='auto'&&r.active==='claude'));$('agCustom').hidden=r.agent!=='custom';
+  const c=$('agHooks'),on=r.hooks==='connected';c.textContent={connected:'collegato',other:'collegato a un’altra copia',no:'non collegato',unreadable:'impostazioni illeggibili'}[r.hooks];c.className='chip'+(on?' on':'');
+  $('agConnect').hidden=on;$('agDisconnect').hidden=r.hooks==='no';if(!r.jq)$('agMsg').textContent='Per il collegamento serve il programma jq.';
+  if(document.activeElement!==$('agName'))$('agName').value=r.name;if(document.activeElement!==$('agCmd'))$('agCmd').value=r.command.map(quote).join(' ');
+}
+const agSave=body=>api('/api/agent',{method:'PUT',body:JSON.stringify({agent:ag.agent,command:ag.command,name:ag.name,...body})}).then(r=>(agShow(r),r)).catch(e=>{$('agMsg').textContent=e.message});
+async function agHook(connect){try{agShow(await api('/api/agent/claude',{method:connect?'POST':'DELETE'}));$('agMsg').textContent=connect?'Collegato: vale dalle prossime attività di Claude.':'Scollegato.'}catch(e){$('agMsg').textContent=e.message}}
+const agAsk=()=>{if(confirm('Collegare Claude Code? Aggiungo lo script di registro a ~/.claude/settings.json (con una copia di sicurezza).'))agHook(true)};
+// picking an agent connects it: Claude needs the hooks, the others need nothing
+async function agPick(id){const r=await agSave({agent:id});if(r&&id==='claude'&&r.hooks!=='connected')agAsk()}
+$('agConnect').onclick=agAsk;$('agDisconnect').onclick=()=>agHook(false);
+$('agCustom').onsubmit=e=>{e.preventDefault();agSave({command:splitArgs($('agCmd').value),name:$('agName').value.trim()}).then(r=>{if(r)$('agMsg').textContent='Salvato.'})};
+api('/api/agent').then(agShow).catch(e=>{$('agMsg').textContent=e.message});
+
+async function load(){
+  try{
+    const [s,a,st]=await Promise.all([api('/api/shortcuts'),api('/api/apps'),api('/api/status')]);
+    extOn=!!st.extension;installed=a.apps;
+    items=s.shortcuts.map(x=>({id:x.id,name:x.name,icon:x.icon||'',desktop:x.desktop||'',newWindow:!!x.newWindow,cmdText:x.cmd.map(quote).join(' ')}));
+    saved=snapshot();
+    const c=$('ext');c.textContent=extOn?'Porta in primo piano: attivo':'Porta in primo piano: non attivo';c.className='chip'+(extOn?' on':'');
+    c.title=extOn?'':'Serve l\'estensione GNOME «ThingPerch focus», che si carica dopo un nuovo accesso alla sessione.';
+    refresh();setMsg('');
+  }catch(e){setMsg('Impossibile leggere la configurazione: '+e.message,'err')}
+}
+load();
+</script>
+</body>
+</html>

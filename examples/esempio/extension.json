@@ -1,0 +1,6 @@
+{
+  "name": "Esempio",
+  "description": "Da quanto è acceso il computer, e un pulsante",
+  "data": { "command": ["sh", "data.sh"], "every": 5 },
+  "actions": { "files": ["xdg-open", "."] }
+}

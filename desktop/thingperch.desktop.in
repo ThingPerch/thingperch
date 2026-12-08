@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ThingPerch
+Comment=Pages and quick links of your ThingPerch
+Exec=@BROWSER@ --app=http://localhost:28751/
+Icon=@DIR@/desktop/thingperch.svg
+Terminal=false
+Categories=Utility;
