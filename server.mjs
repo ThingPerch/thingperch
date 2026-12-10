@@ -506,7 +506,7 @@ async function deviceInfo() {
 
 // Device-facing API. It listens on a Unix socket only: the SSH tunnel (bin/thingperch-link.sh) forwards the device's localhost:28750 to it.
 // A TCP port would be reachable by any web page open in the user's browser (a sandboxed iframe has Origin "null", like the device page).
-// ponytail: X-Carthing is what firmware older than the ThingPerch rename sends; drop it once every device runs the new firmware.
+// compat: X-Carthing is what firmware older than the ThingPerch rename sends; drop it once every device runs the new firmware.
 const marked = req => req.headers['x-thingperch'] === '1' || req.headers['x-carthing'] === '1';
 export const DEVICE_SOCK = process.env.THINGPERCH_SOCK || join(process.env.XDG_RUNTIME_DIR || join(homedir(), '.cache'), 'thingperch.sock');
 let deviceSeen = 0;
