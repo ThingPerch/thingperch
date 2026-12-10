@@ -53,6 +53,49 @@
   <p>Non riproduce la velocità del dispositivo né il suo carattere tipografico.</p>
 </aside>
 <script>
+
+/* ---------- language ----------
+   The text in this file is Italian. With lang=en (the default) every text node and title/aria-label/placeholder, also the ones the code adds later,
+   is mapped as it is shown: whole text through EN, text with numbers through PAT. A text with no entry stays Italian.
+   The server fills in LANG (setting "lang", changed with the selector in the side bar). */
+const LANG='__LANG__'==='it'?'it':'en';
+const EN={
+ "Emulatore":"Emulator",
+ "Lo stesso schermo del dispositivo, da toccare o cliccare.":"The same screen as the device, to touch or click.",
+ "Manopola: frecce ‹ ›, oppure":"Knob: arrow keys ‹ ›, or",
+ "e rotella":"and wheel",
+ ": tasti laterali (1 volume su, 2 giù)":": side keys (1 volume up, 2 down)",
+ ": tasto indietro":": back key",
+ "Le azioni sono vere:":"The actions are real:",
+ "volume, musica e app rapide agiscono su questo computer.":"volume, music and quick apps act on this computer.",
+ "Simula il cavo scollegato":"Simulate the cable unplugged",
+ "Grandezza reale":"Real size",
+ "Schermo intero":"Full screen",
+ "Non riproduce la velocità del dispositivo né il suo carattere tipografico.":"It does not reproduce the speed of the device or its typeface.",
+ "Schermo del dispositivo":"Device screen",
+ "Tasto accensione":"Power key",
+ "Gira a sinistra":"Turn left",
+ "Gira a destra":"Turn right",
+ "Premi la manopola":"Press the knob",
+ "premi":"press",
+ "Tasto indietro":"Back key"
+};
+const PAT=[[/^Tasto (\d)$/,m=>'Key '+m[1]]];
+function T(s){   // Italian text -> English text; returns the same text when there is no entry
+  if(LANG!=='en'||!s)return s;const k=s.trim();if(!k)return s;let r=EN[k];
+  if(r===undefined)for(const [re,f] of PAT){const m=re.exec(k);if(m){r=f(m);break}}
+  if(r===undefined&&k.includes(' · ')){const parts=k.split(' · '),out=parts.map(T);if(out.some((x,i)=>x!==parts[i]))r=out.join(' · ')}
+  return r===undefined?s:s.replace(k,r);
+}
+const trNode=n=>{
+  if(n.nodeType===3){const v=T(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+  else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)){for(const a of ['title','aria-label','placeholder']){const o=n.getAttribute(a);if(o){const v=T(o);if(v!==o)n.setAttribute(a,v)}}n.childNodes.forEach(trNode)}
+};
+if(LANG==='en'){
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trNode);else trNode(m.target)}})
+    .observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']});
+  trNode(document.body);
+}
 const $=id=>document.getElementById(id),dev=$('dev'),win=()=>dev.contentWindow;
 // real size needs the diagonal of this screen in inches (?diag=14.6): the device panel is 51.9 mm wide
 const diag=Number(new URLSearchParams(location.search).get('diag'));

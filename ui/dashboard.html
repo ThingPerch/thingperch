@@ -378,6 +378,64 @@
 </div>
 <script>
 const $=id=>document.getElementById(id),root=$('root'),pop=$('pop');
+/* ---------- language ----------
+   The text in this file is Italian. With lang=en (the default) every text node and title/aria-label, also the ones the code adds later,
+   is mapped as it is shown: whole text through EN, text with numbers through PAT. A text with no entry stays Italian.
+   The language is set on the computer (settings app, or Impostazioni on the device) and arrives with /pages.json. */
+let LANG='en';try{LANG=localStorage.getItem('tp-lang')||'en'}catch(e){}
+const EN={
+ "Uso":"Usage","Sessioni":"Sessions","Contesto":"Context","contesto":"context","in attesa":"waiting","Settimana":"Week","5 ore":"5 hours","ora":"now",
+ "non disponibile":"not available","In riproduzione":"Now playing","Nessun brano":"No track","App rapide":"Quick apps","Ora":"Time","Terminale":"Terminal","File":"Files",
+ "Batteria":"Battery","Disco":"Disk","Rete":"Network","Processore":"Processor","Grafica":"Graphics","Sistema":"System","Musica":"Music","Concentrazione":"Focus","Mondo":"World","Comandi":"Controls",
+ "Meteo":"Weather","Calendario":"Calendar","Orologio analogico":"Analog clock","Avanzamento":"Progress","Oggi":"Today","Mese":"Month","Anno":"Year","Cronometro":"Stopwatch","Avvia":"Start","Giro":"Lap","Azzera":"Reset",
+ "Respira":"Breathe","tocca per iniziare":"tap to start","inspira":"breathe in","trattieni":"hold","espira":"breathe out","Contatore":"Counter","Nota":"Note","Cose da fare":"To do","Processi":"Processes",
+ "Orologi del mondo":"World clocks","Conto alla rovescia":"Countdown","lavoro":"work","pausa":"break","Salta":"Skip","Ferma":"Stop","Acqua":"Water","bicchieri su 8":"glasses of 8","Ora a parole":"Time in words","Luna":"Moon",
+ "● collegato":"● connected","Cancella":"Clear","spazio":"space","Impostazioni":"Settings","PC non collegato":"PC not connected","Collega il cavo USB e accendi":"Plug in the USB cable and start","ThingPerch sul computer":"ThingPerch on the computer",
+ "manopola per scegliere · premi per attivare · M o indietro per chiudere":"knob to choose · press to activate · M or back to close",
+ "cerca":"search","casuale":"shuffle","indietro":"previous","play/pausa":"play/pause","avanti":"next","ripeti":"repeat","chiudi":"close",
+ "Nessun dato":"No data","tocca per chiudere":"tap to close","Dopo l’ultima compattazione":"After the last compaction","All’inizio della chat":"At the start of the chat","Cresciuto in conversazione":"Grown in the conversation",
+ "Spazio libero":"Free space","Occupato":"Used","ti aspetta":"waiting for you","al lavoro":"working","ferma":"idle","Nessuna sessione aperta":"No open sessions",
+ "a riposo":"idle","in carica":"charging","a batteria":"on battery","carica":"full","collegata":"plugged in","assente":"none",
+ "Cerca un brano…":"Search for a track…","Inserisci le chiavi di Spotify nell’app sul computer":"Enter the Spotify keys in the app on the computer","Chiavi di Spotify rifiutate":"Spotify keys rejected",
+ "Ricerca non riuscita":"Search failed","Nessun risultato":"No results","Apri Spotify sul computer":"Open Spotify on the computer","Non sono riuscito ad avviare il brano":"Could not start the track",
+ "Meteo: scrivi la città nell’app":"Weather: enter the city in the app","Meteo: città nell’app":"Weather: city in the app","Meteo non raggiungibile":"Weather unavailable",
+ "Scrivi la nota nell’app sul computer":"Write the note in the app on the computer","Scrivi la tua città nell’app sul computer":"Enter your city in the app on the computer",
+ "Scrivi la lista nell’app sul computer":"Write the list in the app on the computer","Scrivi la data nell’app sul computer":"Enter the date in the app on the computer",
+ "Serve il programma gh sul computer, con l’accesso fatto":"The gh program is needed on the computer, signed in","GitHub non raggiungibile":"GitHub unavailable","Da rivedere":"To review","Le mie richieste":"My requests","Niente in sospeso":"Nothing pending",
+ "giorni fa":"days ago","giorno":"day","giorni":"days","Muto":"Mute","Microfono":"Microphone","Blocca":"Lock","Spegni schermo":"Screen off","bozza":"draft",
+ "luna nuova":"new moon","falce crescente":"waxing crescent","primo quarto":"first quarter","gibbosa crescente":"waxing gibbous","luna piena":"full moon","gibbosa calante":"waning gibbous","ultimo quarto":"last quarter","falce calante":"waning crescent",
+ "sereno":"clear","poco nuvoloso":"partly cloudy","coperto":"overcast","nebbia":"fog","pioviggine":"drizzle","pioggia":"rain","neve":"snow","rovesci":"showers","temporale":"thunderstorm",
+ "Luminosità":"Brightness","Bassa":"Low","Media":"Medium","Alta":"High","Lingua":"Language","Aggiorna firmware":"Update firmware","premi di nuovo":"press again","Abbinamento":"Pairing","questo computer":"this computer","Informazioni":"Information",
+ "Non sono riuscito a cambiare la luminosità":"Could not change the brightness","Informazioni non disponibili":"Information not available","Riavvio in modalità flash…":"Restarting in flash mode…",
+ "Installa l’ultima versione compilata sul computer. Lo schermo si spegne e il dispositivo si riavvia da solo in circa 4 minuti: non staccare il cavo. Premi di nuovo per confermare.":"Installs the latest version built on the computer. The screen turns off and the device restarts by itself in about 4 minutes: do not unplug the cable. Press again to confirm.",
+ "Aggiornamento avviato: a tra poco":"Update started: back soon","Il computer non ha potuto avviare l’aggiornamento (un altro in corso?)":"The computer could not start the update (is another one running?)",
+ "Il dispositivo accetta solo il computer a cui è abbinato. Per abbinarne un altro, riaccendilo tenendo premuta la manopola per qualche secondo.":"The device only accepts the computer it is paired with. To pair another one, power it on holding the knob down for a few seconds."
+};
+const PAT=[
+ [/^Sessioni (\d+)$/,m=>'Sessions '+m[1]],[/^aggiornato (.+)$/,m=>'updated '+T(m[1])],[/^reset tra (.+)$/,m=>'resets in '+m[1]],[/^(\d+) min fa$/,m=>m[1]+' min ago'],
+ [/^acceso da (\d+) (min|h|g)$/,m=>'up '+m[1]+' '+(m[2]==='g'?'d':m[2])],[/^(.*) · acceso da (\d+) (min|h|g)$/,m=>m[1]+' · up '+m[2]+' '+(m[3]==='g'?'d':m[3])],
+ [/^di (\d+) minut[oi]$/,m=>'of '+m[1]+' minute'+(m[1]==='1'?'':'s')],[/^([\d.,]+ ?[kMG]?B?) di ([\d.,]+ ?[kMG]?B?)( · .*)?$/,m=>m[1]+' of '+m[2]+(m[3]||'')],
+ [/^(.+) liberi$/,m=>m[1]+' free'],[/^invio (.+)$/,m=>'sending '+m[1]],[/^completati: (\d+)$/,m=>'completed: '+m[1]],[/^illuminata al (\d+)%$/,m=>m[1]+'% lit'],
+ [/^Ultima richiesta: (.+) dalla cache, (.+) nuovi\.$/,m=>'Last request: '+m[1]+' from cache, '+m[2]+' new.'],[/^Risposta: (.+) token\.$/,m=>'Response: '+m[1]+' tokens.'],[/^Compattazioni: (\d+)$/,m=>'Compactions: '+m[1]],
+ [/^(\d+) ti aspett(?:a|ano)$/,m=>m[1]+' waiting for you'],[/^(\d+) al lavoro$/,m=>m[1]+' working'],[/^(\d+) ferm[ae]$/,m=>m[1]+' idle']];
+function T(s){   // Italian text -> English text; returns the same text when there is no entry
+  if(LANG!=='en'||!s)return s;const k=s.trim();if(!k)return s;let r=EN[k];
+  if(r===undefined)for(const [re,f] of PAT){const m=re.exec(k);if(m){r=f(m);break}}
+  if(r===undefined&&k.includes(' · ')){const parts=k.split(' · '),out=parts.map(T);if(out.some((x,i)=>x!==parts[i]))r=out.join(' · ')}
+  return r===undefined?s:s.replace(k,r);
+}
+const trNode=n=>{
+  if(n.nodeType===3){const v=T(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+  else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)){for(const a of ['title','aria-label','placeholder']){const o=n.getAttribute(a);if(o){const v=T(o);if(v!==o)n.setAttribute(a,v)}}n.childNodes.forEach(trNode)}
+};
+if(LANG==='en'){
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trNode);else trNode(m.target)}})
+    .observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']});
+  trNode(document.body);
+}
+const DAYS=LANG==='en'?['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']:['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'],
+  MONTHS=LANG==='en'?['January','February','March','April','May','June','July','August','September','October','November','December']:['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const fmtDate=d=>LANG==='en'?DAYS[d.getUTCDay()]+', '+MONTHS[d.getUTCMonth()]+' '+d.getUTCDate():DAYS[d.getUTCDay()]+' '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()];
 /* Shipped inside the device the page is file://, and the API is the laptop service reached through the SSH reverse tunnel on localhost. */
 const API=location.protocol==='file:'?'http://localhost:28750':location.pathname.replace(/\/[^/]*$/,'');
 const U=p=>API+p;
@@ -608,11 +666,10 @@ loadLinks();
 
 /* ---------- configuration and time from the laptop ---------- */
 let clockOff=0,tzMin=0,clockOk=false;
-async function pollPages(){try{const r=await jget('/pages.json');if(r.ok){clockOff=r.now-Date.now();tzMin=r.tz;clockOk=true;applyPages(r.pages)}}catch(e){}setTimeout(pollPages,2000)}
-const DAYS=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'],MONTHS=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+async function pollPages(){try{const r=await jget('/pages.json');if(r.ok){clockOff=r.now-Date.now();tzMin=r.tz;clockOk=true;if(r.lang&&r.lang!==LANG){try{localStorage.setItem('tp-lang',r.lang);location.reload();return}catch(e){}}applyPages(r.pages)}}catch(e){}setTimeout(pollPages,2000)}
 setInterval(()=>{if(!clockOk||cur()!=='clock')return;const d=new Date(Date.now()+clockOff-tzMin*60000),two=n=>('0'+n).slice(-2);
   $('hh').textContent=two(d.getUTCHours());$('mm').textContent=two(d.getUTCMinutes());
-  $('date').textContent=DAYS[d.getUTCDay()]+' '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]},500);
+  $('date').textContent=fmtDate(d)},500);
 
 /* ---------- Claude sessions ---------- */
 let sesTimer=null;
@@ -688,7 +745,7 @@ function mkClock(parent,o){
   const status=o.status?el('div','wstat','● collegato'):null,time=el('div','wtime'),hm=el('span'),sec=el('sup'),date=el('div','wdate'),wx=o.weather?el('div','wwx'):null;
   time.append(hm,sec);if(status)box.appendChild(status);box.append(time,date);if(wx)box.appendChild(wx);parent.appendChild(box);let asked=0;
   return{tick(){if(!clockOk)return;const d=now(),two=n=>('0'+n).slice(-2);hm.textContent=two(d.getUTCHours())+':'+two(d.getUTCMinutes());sec.textContent=o.small?'':two(d.getUTCSeconds());
-      date.textContent=DAYS[d.getUTCDay()]+' '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]},
+      date.textContent=fmtDate(d)},
     async weather(){if(!wx||Date.now()-asked<60000)return;asked=Date.now();const r=await jget('/weather.json');
       wx.textContent=r.ok?r.temp+'°  '+WMO(r.code)+' · '+r.city+'   ↑'+r.days[0].max+'° ↓'+r.days[0].min+'°':r.reason==='no-city'?'Meteo: scrivi la città nell’app':''}};
 }
@@ -789,7 +846,7 @@ const EXTRA={
   calendar:{title:'Calendario',tick(box){
     if(!clockOk)return;const d=now(),y=d.getUTCFullYear(),m=d.getUTCMonth(),day=d.getUTCDate(),key=y+'-'+m+'-'+day;if(box.dataset.key===key)return;box.dataset.key=key;
     box.innerHTML='';const h=el('div','soft',MONTHS[m]+' '+y);h.style.textAlign='center';h.style.marginTop='20px';const g=el('div','cal');box.append(h,g);
-    'LMMGVSD'.split('').forEach(c=>g.appendChild(el('div','dow',c)));
+    (LANG==='en'?'MTWTFSS':'LMMGVSD').split('').forEach(c=>g.appendChild(el('div','dow',c)));
     for(let i=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7;i>0;i--)g.appendChild(el('div'));
     for(let i=1,n=new Date(Date.UTC(y,m+1,0)).getUTCDate();i<=n;i++){const c=el('div');c.appendChild(el('div',i===day?'today':'',i));g.appendChild(c)}
   }},
@@ -836,7 +893,7 @@ const EXTRA={
   countdown:{title:'Conto alla rovescia',every:5000,async refresh(box){const r=await jget('/countdown.json'),m=/^(\d{4})-(\d\d)-(\d\d)\s*(.*)$/.exec(r.text);box.innerHTML='';box.classList.add('center');
     if(!m)return box.appendChild(el('div','none','Scrivi la data nell’app sul computer'));
     const d=now(),days=Math.round((Date.UTC(+m[1],m[2]-1,+m[3])-Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))/864e5),big=el('div','hero',Math.abs(days));big.style.fontSize='200px';
-    box.append(big,el('div','soft',days<0?'giorni fa':days===1?'giorno':'giorni'),el('div','soft',m[4]||(+m[3]+' '+MONTHS[m[2]-1]+' '+m[1])))}},
+    box.append(big,el('div','soft',days<0?'giorni fa':days===1?'giorno':'giorni'),el('div','soft',m[4]||(LANG==='en'?MONTHS[m[2]-1]+' '+(+m[3])+', '+m[1]:+m[3]+' '+MONTHS[m[2]-1]+' '+m[1])))}},
   pomodoro:{title:'Pomodoro',mount(box){
     const WORK=1500,REST=300;let rest=false,left=WORK,end=null,done=0;
     const phase=el('div','soft'),t=el('div','hero'),count=el('div','soft'),row=el('div','pills');t.style.fontSize='150px';row.style.marginTop='50px';
@@ -852,6 +909,12 @@ const EXTRA={
     day(){return clockOk?now().toISOString().slice(0,10):''},get(){const s=store.get('water',{});return s.day===this.day()?s.n:0},
     set(n){store.set('water',{day:this.day(),n});this.tick()},tick(){const n=this.get();this.v.textContent=n;this.bar.style.width=Math.min(100,n/8*100)+'%'}},
   wordclock:{title:'Ora a parole',tick(box){if(!clockOk)return;const d=now(),m5=Math.round(d.getUTCMinutes()/5)*5;let h=(d.getUTCHours()+(m5>=40?1:0))%24;
+    if(LANG==='en'){
+      const W=['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven'],name=x=>x===0?'midnight':x===12?'noon':W[x%12];
+      const P={5:'five past',10:'ten past',15:'a quarter past',20:'twenty past',25:'twenty-five past',30:'half past',35:'twenty-five to',40:'twenty to',45:'a quarter to',50:'ten to',55:'five to'};
+      const hn=(d.getUTCHours()+(m5>=35?1:0))%24,en=m5%60===0?"It's "+(name(hn)==='midnight'||name(hn)==='noon'?name(hn):name(hn)+" o'clock"):"It's "+P[m5]+' '+W[hn%12];
+      if(box.textContent!==en){box.textContent='';box.appendChild(el('div','words',en))}return;
+    }
     const N=['dodici','una','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici'];
     const hh=h===0?'mezzanotte':h===12?'mezzogiorno':N[h%12],lead=h===0||h===12?'è':h%12===1?'è l’':'sono le';
     const tail={0:'in punto',5:'e cinque',10:'e dieci',15:'e un quarto',20:'e venti',25:'e venticinque',30:'e mezza',35:'e trentacinque',40:'meno venti',45:'meno un quarto',50:'meno dieci',55:'meno cinque',60:'in punto'}[m5];
@@ -956,6 +1019,8 @@ const SET_ITEMS=[
   {id:'flash',name:'Aggiorna firmware',val:()=>flashArmed?'premi di nuovo':'',run:async()=>{
     if(!flashArmed){flashArmed=true;setMsg('Installa l\u2019ultima versione compilata sul computer. Lo schermo si spegne e il dispositivo si riavvia da solo in circa 4 minuti: non staccare il cavo. Premi di nuovo per confermare.');return}
     flashArmed=false;const r=await post('/device/update');setMsg(r&&r.ok?'Aggiornamento avviato: a tra poco':'Il computer non ha potuto avviare l\u2019aggiornamento (un altro in corso?)')}},
+  {id:'lang',name:'Lingua',val:()=>LANG==='en'?'English':'Italiano',run:async()=>{
+    const nx=LANG==='en'?'it':'en',r=await post('/device/lang?lang='+nx);if(r&&r.ok){try{localStorage.setItem('tp-lang',nx)}catch(e){}location.reload()}}},
   {id:'pair',name:'Abbinamento',val:()=>'questo computer',run:()=>setMsg('Il dispositivo accetta solo il computer a cui è abbinato. Per abbinarne un altro, riaccendilo tenendo premuta la manopola per qualche secondo.')},
   {id:'info',name:'Informazioni',val:()=>'',run:async()=>{const r=await jget('/device/info').catch(()=>null);
     setMsg(r&&r.ok?r.system+' · acceso da '+(r.uptimeSec<3600?Math.floor(r.uptimeSec/60)+' min':Math.floor(r.uptimeSec/3600)+' h'):'Informazioni non disponibili')}},

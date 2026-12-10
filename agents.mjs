@@ -1,5 +1,5 @@
 // Which coding agent the agent page shows. Claude Code and Codex are read from their own files; any other agent can be fed by a command
-// that prints JSON (docs/AGENTS.md). Only names, states, numbers and token counts are read.
+// that prints JSON (docs/en/AGENTS.md). Only names, states, numbers and token counts are read.
 import { readFileSync, writeFileSync, renameSync, copyFileSync, mkdirSync, readdirSync, statSync, openSync, readSync, closeSync, existsSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { homedir } from 'node:os';

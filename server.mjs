@@ -53,6 +53,17 @@ export function computeState(eventsPath = EVENTS) {
 
 
 // ---------- pages (which screens the device shows, in order) ----------
+// Interface language, one setting for the device, the settings app and the messages they show: 'en' (default) or 'it'.
+const SETTINGS_FILE = process.env.SETTINGS_FILE || join(homedir(), '.config/thingperch/settings.json');
+const LANGS = ['en', 'it'];
+function getLang() { try { const l = JSON.parse(readFileSync(SETTINGS_FILE, 'utf8')).lang; return LANGS.includes(l) ? l : 'en'; } catch (e) { return 'en'; } }
+function setLang(lang) {
+  if (!LANGS.includes(lang)) return false;
+  let s = {}; try { s = JSON.parse(readFileSync(SETTINGS_FILE, 'utf8')); } catch (e) {}
+  mkdirSync(dirname(SETTINGS_FILE), { recursive: true });
+  const tmp = SETTINGS_FILE + '.tmp'; writeFileSync(tmp, JSON.stringify({ ...s, lang }, null, 2)); renameSync(tmp, SETTINGS_FILE);
+  return true;
+}
 const PAGES_FILE = process.env.PAGES_FILE || join(homedir(), '.config/thingperch/pages.json');
 const BUILTIN_PAGES = ['claude', 'spotify', 'links', 'clock', 'pc', 'timer', 'weather', 'calendar', 'analog', 'progress', 'stopwatch', 'breathe', 'counter', 'note', 'checklist', 'processes', 'worldclock', 'countdown', 'pomodoro', 'water', 'wordclock', 'moon', 'home', 'system', 'music', 'focus', 'world', 'deck', 'github'];
 function cleanPages(arr) {   // known ids only, no duplicates, missing ones appended as off, never all off
@@ -486,13 +497,13 @@ const toFlashMode = async () => (await deviceSsh('(sleep 1; systemctl reboot --r
 let fwJob = { state: 'idle', step: '' };
 function startUpdate() {
   if (fwJob.state === 'running') return false;
-  fwJob = { state: 'running', step: 'preparazione' };
+  fwJob = { state: 'running', step: 'preparing' };
   const p = spawn(join(HERE, 'image', 'scripts', 'flash.sh'), [], { stdio: ['ignore', 'pipe', 'pipe'] });
   let tail = '';
   p.stdout.on('data', b => { for (const l of String(b).split('\n')) if (l.startsWith('step: ')) fwJob.step = l.slice(6); });
   p.stderr.on('data', b => { tail = (tail + b).slice(-300); });
-  p.on('close', code => { fwJob = code === 0 ? { state: 'done', step: 'fatto' } : { state: 'error', step: fwJob.step, detail: tail.trim().split('\n').pop() || '' }; });
-  p.on('error', () => { fwJob = { state: 'error', step: 'avvio non riuscito' }; });
+  p.on('close', code => { fwJob = code === 0 ? { state: 'done', step: 'done' } : { state: 'error', step: fwJob.step, detail: tail.trim().split('\n').pop() || '' }; });
+  p.on('error', () => { fwJob = { state: 'error', step: 'start failed' }; });
   return true;
 }
 // The device's settings panel (key M). Brightness levels match the bootloader's low/med/high; the backlight goes 0..160.
@@ -530,7 +541,7 @@ const deviceHandler = async (req, res) => {
   }
   const json = o => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   // the device clock is not set (no RTC): time comes from here
-  if (p === '/pages.json') return json({ ok: true, pages: loadPages().filter(x => x.on).map(x => x.id), now: Date.now(), tz: new Date().getTimezoneOffset() });
+  if (p === '/pages.json') return json({ ok: true, pages: loadPages().filter(x => x.on).map(x => x.id), now: Date.now(), tz: new Date().getTimezoneOffset(), lang: getLang() });
   if (p === '/sessions.json') return json(await agents.read('sessions'));
   if (p === '/countdown.json') return json({ ok: true, text: pageData().countdown });
   if (p === '/world.json') return json({ ok: true, items: [['Londra', 'Europe/London'], ['New York', 'America/New_York'], ['San Francisco', 'America/Los_Angeles'], ['Tokyo', 'Asia/Tokyo'], ['Sydney', 'Australia/Sydney'], ['Dubai', 'Asia/Dubai']]
@@ -538,6 +549,7 @@ const deviceHandler = async (req, res) => {
       day: new Intl.DateTimeFormat('it-IT', { timeZone, weekday: 'long' }).format(new Date()) })) });
   if (p === '/github.json') return json(await github());
   if (p === '/device/info') return json(await deviceInfo());
+  if (p === '/device/lang' && req.method === 'POST') return json({ ok: setLang(new URL(req.url, 'http://x').searchParams.get('lang')) });
   if (p === '/device/brightness' && req.method === 'POST') {
     const lv = new URL(req.url, 'http://x').searchParams.get('level');
     if (!Object.hasOwn(BRIGHT, lv)) return json({ ok: false, reason: 'level' });
@@ -590,7 +602,7 @@ const deviceHandler = async (req, res) => {
   res.end(readFileSync(f));
 };
 rmSync(DEVICE_SOCK, { force: true });
-createServer(deviceHandler).listen(DEVICE_SOCK, () => { chmodSync(DEVICE_SOCK, 0o600); console.log('dispositivo: ' + DEVICE_SOCK); });
+createServer(deviceHandler).listen(DEVICE_SOCK, () => { chmodSync(DEVICE_SOCK, 0o600); console.log('device API: ' + DEVICE_SOCK); });
 
 // ---------- configuration GUI (admin) ----------
 // Separate port, never forwarded to the device (only the device port is ever forwarded to it), so the device cannot reach or change the configuration.
@@ -614,7 +626,7 @@ const RUN = randomBytes(6).toString('hex');
 async function emulatorRoutes(req, res, p) {
   if (req.method === 'GET') {
     const send = (type, body, extra = {}) => { res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store', ...extra }); res.end(body); return true; };
-    if (p === '/emulator') return send(TYPES['.html'], readFileSync(join(HERE, 'admin', 'emulator.html'), 'utf8').replace('__EMU__', '/emu/' + EMULATOR_TOKEN),
+    if (p === '/emulator') return send(TYPES['.html'], readFileSync(join(HERE, 'admin', 'emulator.html'), 'utf8').replace('__EMU__', '/emu/' + EMULATOR_TOKEN).replace('__LANG__', getLang()),
       { 'content-security-policy': "frame-ancestors 'self'" });
     if (p === '/thing.css') return send('text/css', readFileSync(join(HERE, 'admin', 'thing.css')));
     if (p === '/emulator.webmanifest') return send('application/manifest+json', JSON.stringify({ name: 'ThingPerch emulatore', short_name: 'ThingPerch', start_url: '/emulator', display: 'fullscreen',
@@ -635,7 +647,7 @@ createServer(async (req, res) => {
     if (!['localhost:' + EMULATOR_PORT, '127.0.0.1:' + EMULATOR_PORT].includes(req.headers.host)) { res.writeHead(403); return res.end('host'); }
     if (!await emulatorRoutes(req, res, new URL(req.url, 'http://x').pathname)) { res.writeHead(404); res.end('not found'); }
   } catch (e) { res.writeHead(500); res.end('error'); }
-}).listen(EMULATOR_PORT, '127.0.0.1', () => console.log('emulatore: http://localhost:' + EMULATOR_PORT + '/emulator'));
+}).listen(EMULATOR_PORT, '127.0.0.1', () => console.log('emulator: http://localhost:' + EMULATOR_PORT + '/emulator'));
 
 createServer(async (req, res) => {
   const send = (code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
@@ -643,7 +655,7 @@ createServer(async (req, res) => {
     if (!ADMIN_HOSTS.has(req.headers.host)) return send(403, { error: 'host' });
     const p = new URL(req.url, 'http://x').pathname, q = new URL(req.url, 'http://x').searchParams;
     if (p === '/' && req.method === 'GET')
-      return send(200, readFileSync(join(HERE, 'admin', 'index.html'), 'utf8').replace('__TOKEN__', ADMIN_TOKEN), 'text/html; charset=utf-8');
+      return send(200, readFileSync(join(HERE, 'admin', 'index.html'), 'utf8').replace('__TOKEN__', ADMIN_TOKEN).replace('__LANG__', getLang()), 'text/html; charset=utf-8');
     if (await emulatorRoutes(req, res, p)) return;
     // read-only copy of the device page for the live preview: GET only, no extensions
     const pre = '/preview/' + PREVIEW_TOKEN;
@@ -659,7 +671,8 @@ createServer(async (req, res) => {
     if (p === '/spotify/callback' && req.method === 'GET') {
       const done = await remote.finishLogin(q).catch(() => false);
       return send(done ? 200 : 400, '<!doctype html><meta charset="utf-8"><title>ThingPerch</title><body style="font:18px system-ui;background:#161513;color:#f5f1e6;padding:40px">'
-        + (done ? 'Spotify collegato.' : 'Accesso non riuscito: riprova dall\u2019app.') + ' <a style="color:#ffcc33" href="/">Torna a ThingPerch</a>', 'text/html; charset=utf-8');
+        + (getLang() === 'it' ? (done ? 'Spotify collegato.' : 'Accesso non riuscito: riprova dall\u2019app.') + ' <a style="color:#ffcc33" href="/">Torna a ThingPerch</a>'
+          : (done ? 'Spotify connected.' : 'Sign-in failed: try again from the app.') + ' <a style="color:#ffcc33" href="/">Back to ThingPerch</a>'), 'text/html; charset=utf-8');
     }
     if (!tokenOk(req.headers['x-ct-token'])) return send(403, { error: 'token' });
     if (req.headers.origin && !ADMIN_ORIGINS.has(req.headers.origin)) return send(403, { error: 'origin' });
@@ -670,6 +683,11 @@ createServer(async (req, res) => {
       const r = cleanShortcuts(body && body.shortcuts);
       if (!r.ok) return send(400, { error: r.error });
       saveShortcuts(r.list); return send(200, { ok: true, count: r.list.length });
+    }
+    if (p === '/api/lang' && req.method === 'GET') return send(200, { lang: getLang(), langs: LANGS });
+    if (p === '/api/lang' && req.method === 'PUT') {
+      let body; try { body = JSON.parse(await readBody(req)); } catch (e) { return send(400, { error: 'json non valido' }); }
+      return setLang(body && body.lang) ? send(200, { lang: getLang() }) : send(400, { error: 'lingua non valida' });
     }
     if (p === '/api/pages' && req.method === 'GET') return send(200, { pages: loadPages(),
       extensions: loadExtensions().map(e => ({ id: e.id, name: e.name, description: e.description,
@@ -732,4 +750,4 @@ createServer(async (req, res) => {
     if (p === '/api/status' && req.method === 'GET') return send(200, { extension: await extensionAvailable(), device: Date.now() - deviceSeen < 8000, preview: '/preview/' + PREVIEW_TOKEN + '/' });
     return send(404, { error: 'not found' });
   } catch (e) { return send(500, { error: 'errore interno' }); }
-}).listen(ADMIN_PORT, '127.0.0.1', () => console.log('configurazione: http://localhost:' + ADMIN_PORT + '/'));
+}).listen(ADMIN_PORT, '127.0.0.1', () => console.log('settings: http://localhost:' + ADMIN_PORT + '/'));

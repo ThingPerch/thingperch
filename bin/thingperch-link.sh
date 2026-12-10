@@ -28,21 +28,21 @@ while :; do
         # only ssh's own error tells the cases apart: a device that is still booting refuses the connection, not the key
         case "$out" in
           *"Permission denied"*) why=key; wait=30
-            msg="il dispositivo ($h) rifiuta la chiave di questo PC: è abbinato a un altro PC. Per abbinarlo a questo, riaccendilo tenendo premuta la manopola." ;;
+            msg="the device ($h) refuses this computer's key: it is paired with another computer. To pair it with this one, power it on holding the knob down." ;;
           *"Host key verification failed"*|*"IDENTIFICATION HAS CHANGED"*) why=host; wait=30
-            msg="l'identità del dispositivo ($h) è cambiata. Se l'hai azzerato tu, cancella $DIR/known_hosts." ;;
+            msg="the identity of the device ($h) has changed. If you reset it yourself, delete $DIR/known_hosts." ;;
           *) why=notready; wait=3
-            msg="il dispositivo ($h) non è ancora pronto, riprovo" ;;
+            msg="the device ($h) is not ready yet, retrying" ;;
         esac
         [ "$said" = "$why" ] || echo "link: $msg"
         said=$why; sleep $wait; break
       fi
       said=
-      case "$out" in *paired*) echo "link: Dispositivo abbinato a questo PC" ;; esac
-      echo "link: Dispositivo raggiungibile ($h), apro il tunnel sulla porta $PORT"
+      case "$out" in *paired*) echo "link: device paired with this computer" ;; esac
+      echo "link: device reachable ($h), opening the tunnel on port $PORT"
       # shellcheck disable=SC2086
       ssh $SSHO -N -R "$PORT:$SOCK" "root@$h"
-      echo "link: tunnel chiuso (codice $?), riprovo"
+      echo "link: tunnel closed (code $?), retrying"
       break
     fi
   done

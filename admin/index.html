@@ -29,6 +29,7 @@
   #status{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
   #status i{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
   #status.on i{background:var(--ok)}
+  .lang{margin-bottom:10px;background:var(--card);color:var(--muted);font:inherit;font-size:12px;border:1px solid var(--line);border-radius:12px;padding:7px}
   .flash{margin-top:8px;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:12px;padding:7px;cursor:pointer}
   .flash:hover{color:var(--text);border-color:var(--brand)}
   .burn{margin-top:4px;background:none;border:0;color:var(--dim);font:inherit;font-size:11px;cursor:pointer;text-decoration:underline}
@@ -123,6 +124,7 @@
     <button data-view="spotify"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>Spotify</button>
   </nav>
   <a class="emu" href="/emulator" target="_blank">Apri l’emulatore</a>
+  <select id="lang" class="lang" aria-label="Language"><option value="en">English</option><option value="it">Italiano</option></select>
   <div id="status"><i></i><span><b>…</b><small>in attesa</small></span></div>
   <button id="flash" class="flash" hidden>Aggiorna firmware</button>
   <div id="fwstep" hidden></div>
@@ -134,7 +136,7 @@
     <h1>Pagine</h1>
     <p class="intro">Scegli cosa mostrare sul dispositivo. La manopola le scorre in quest’ordine.</p>
     <div class="cols">
-      <div class="grow"><div id="pages"></div><p class="note">Si salva subito. <span id="pmsg"></span></p><p class="note">Le estensioni sono cartelle in <code>~/.config/thingperch/extensions</code>: la guida è in <code>docs/SDK.md</code>.</p></div>
+      <div class="grow"><div id="pages"></div><p class="note">Si salva subito. <span id="pmsg"></span></p><p class="note">Le estensioni sono cartelle in <code>~/.config/thingperch/extensions</code>: la guida è in <code>docs/it/SDK.md</code>.</p></div>
       <div class="device"><div class="ct"><div class="ct-screen"><iframe id="preview" title="Anteprima del dispositivo" tabindex="-1"></iframe></div><div class="ct-keys"><i></i><i></i><i></i><i></i><i></i></div><i class="ct-knob"></i><i class="ct-back"></i></div><p class="note">Anteprima della prima pagina attiva</p></div>
     </div>
   </section>
@@ -154,7 +156,7 @@
         <label for="agName">Nome</label><input type="text" id="agName" maxlength="20" placeholder="Es. Gemini">
         <label for="agCmd">Comando che stampa i dati</label><input type="text" id="agCmd" class="cmd" placeholder="sh /percorso/dati.sh" spellcheck="false">
         <button class="primary">Salva</button>
-        <p class="note">Il formato è descritto in <code>docs/AGENTS.md</code>. Il comando gira sul computer con il tuo utente.</p>
+        <p class="note">Il formato è descritto in <code>docs/it/AGENTS.md</code>. Il comando gira sul computer con il tuo utente.</p>
       </form>
       <p class="note" id="agMsg"></p>
     </div></div>
@@ -196,20 +198,230 @@
 
 <script>
 const TOKEN='__TOKEN__';
+
+/* ---------- language ----------
+   The text in this file is Italian. With lang=en (the default) every text node and title/aria-label/placeholder, also the ones the code adds later,
+   is mapped as it is shown: whole text through EN, text with numbers through PAT. A text with no entry stays Italian.
+   The server fills in LANG (setting "lang", changed with the selector in the side bar). */
+const LANG='__LANG__'==='it'?'it':'en';
+const EN={
+ "Coding agent":"Coding agent",
+ "contesto, limiti e sessioni del tuo assistente":"context, limits and sessions of your assistant",
+ "brano e ricerca":"track and search",
+ "apri programmi dal dispositivo":"open programs from the device",
+ "Orologio":"Clock",
+ "ora e data del computer":"time and date of the computer",
+ "Stato PC":"PC status",
+ "CPU, GPU, memoria, disco, rete, batteria":"CPU, GPU, memory, disk, network, battery",
+ "5, 15 o 25 minuti":"5, 15 or 25 minutes",
+ "Meteo":"Weather",
+ "oggi e prossimi giorni (servizio esterno Open-Meteo)":"today and the next days (external service Open-Meteo)",
+ "Calendario":"Calendar",
+ "il mese in corso":"the current month",
+ "Orologio analogico":"Analog clock",
+ "quadrante a lancette":"dial with hands",
+ "Avanzamento":"Progress",
+ "quanto è passato di giorno, settimana, mese e anno":"how much of the day, week, month and year has passed",
+ "Cronometro":"Stopwatch",
+ "con i giri":"with laps",
+ "Respira":"Breathe",
+ "respirazione guidata":"guided breathing",
+ "Contatore":"Counter",
+ "tocca per contare":"tap to count",
+ "Nota":"Note",
+ "un promemoria scritto da qui":"a reminder written from here",
+ "Cose da fare":"To do",
+ "la scrivi qui, la spunti sul dispositivo":"you write it here, tick it on the device",
+ "Processi":"Processes",
+ "i programmi più pesanti":"the heaviest programs",
+ "Esempio":"Example",
+ "estensione":"extension",
+ "Da quanto è acceso il computer, e un pulsante":"How long the computer has been on, and a button",
+ "Orologi del mondo":"World clocks",
+ "l’ora in altre città":"the time in other cities",
+ "Conto alla rovescia":"Countdown",
+ "quanto manca a una data":"how long until a date",
+ "25 minuti di lavoro e 5 di pausa":"25 minutes of work and 5 of break",
+ "Acqua":"Water",
+ "conta i bicchieri di oggi":"counts today's glasses",
+ "Ora a parole":"Time in words",
+ "l’ora scritta in lettere":"the time written in words",
+ "Luna":"Moon",
+ "la fase di stasera":"tonight's phase",
+ "orologio, meteo, musica e stato del computer":"clock, weather, music and computer status",
+ "Sistema":"System",
+ "grafici di processore, grafica e rete, memoria e disco":"charts of processor, graphics and network, memory and disk",
+ "Musica":"Music",
+ "lettore, orologio e previsioni":"player, clock and forecast",
+ "Concentrazione":"Focus",
+ "pomodoro, nota e orologio":"pomodoro, note and clock",
+ "Mondo":"World",
+ "orologi, meteo ora per ora e calendario":"clocks, hourly weather and calendar",
+ "Comandi":"Controls",
+ "le tue app, muto, microfono, blocco e schermo":"your apps, mute, microphone, lock and screen",
+ "richieste da rivedere e le tue, tramite il programma gh":"requests to review and your own, through the gh program",
+ "Pagine":"Pages",
+ "Agente":"Agent",
+ "App rapide":"Quick apps",
+ "Apri l’emulatore":"Open the emulator",
+ "Dispositivo collegato":"Device connected",
+ "Dispositivo non collegato":"Device not connected",
+ "via cavo USB":"over USB cable",
+ "controlla il cavo":"check the cable",
+ "Aggiorna firmware":"Update firmware",
+ "burn mode (emergenza)":"burn mode (emergency)",
+ "Servizio non raggiungibile":"Service unreachable",
+ "ricarica la finestra":"reload the window",
+ "in attesa":"waiting",
+ "Scegli cosa mostrare sul dispositivo. La manopola le scorre in quest’ordine.":"Choose what to show on the device. The knob scrolls through them in this order.",
+ "Sul dispositivo":"On the device",
+ "Disponibili":"Available",
+ "Si salva subito.":"Saved as you go.",
+ "Le estensioni sono cartelle in":"Extensions are folders in",
+ ": la guida è in":": the guide is in",
+ "Anteprima della prima pagina attiva":"Preview of the first active page",
+ "Anteprima del dispositivo":"Device preview",
+ "Scegli quale assistente mostrare nella sua pagina: contesto, limiti di utilizzo e sessioni.":"Choose which assistant to show on its page: context, usage limits and sessions.",
+ "Automatico":"Automatic",
+ "quello usato più di recente":"the one used most recently",
+ "contesto, limiti, sessioni e avviso di attesa":"context, limits, sessions and waiting alert",
+ "contesto, limiti e sessioni, senza avviso di attesa":"context, limits and sessions, without waiting alert",
+ "Altro agente":"Other agent",
+ "i dati li fornisce un tuo comando":"the data comes from a command of yours",
+ "non trovato su questo computer":"not found on this computer",
+ "Collegamento a Claude Code":"Connection to Claude Code",
+ "collegato":"connected",
+ "non collegato":"not connected",
+ "collegato a un’altra copia":"connected to another copy",
+ "impostazioni illeggibili":"unreadable settings",
+ "Aggiunge a":"Adds to",
+ "uno script che annota gli eventi (senza i testi delle chat). Le altre impostazioni restano, e ne conservo una copia.":"a script that logs events (without the chat texts). Other settings stay, and I keep a copy.",
+ "Collega":"Connect",
+ "Scollega":"Disconnect",
+ "Nome":"Name",
+ "Comando che stampa i dati":"Command that prints the data",
+ "Salva":"Save",
+ "Il formato è descritto in":"The format is described in",
+ ". Il comando gira sul computer con il tuo utente.":". The command runs on the computer as your user.",
+ "Fino a otto app. I comandi restano su questo computer: il dispositivo riceve solo nomi e icone.":"Up to eight apps. The commands stay on this computer: the device only receives names and icons.",
+ "Porta in primo piano: attivo":"Bring to front: active",
+ "Porta in primo piano: non attivo":"Bring to front: not active",
+ "docs/it/SDK.md":"docs/en/SDK.md","docs/it/AGENTS.md":"docs/en/AGENTS.md",
+ "Serve l'estensione GNOME «ThingPerch focus», che si carica dopo un nuovo accesso alla sessione.":"The GNOME extension “ThingPerch focus” is needed; it loads after you log in again.",
+ "nuova finestra ogni volta":"new window each time",
+ "porta in primo piano":"bring to front",
+ "se aperta":"if open",
+ "avvia il comando":"run the command",
+ "Avvia il comando":"Run the command",
+ "porta in primo piano (estensione non attiva: avvia il comando)":"bring to front (extension not active: runs the command)",
+ "+ Comando personalizzato":"+ Custom command",
+ "App installate":"Installed apps",
+ "aggiunta":"added",
+ "Annulla modifiche":"Discard changes",
+ "Modifiche non salvate":"Unsaved changes",
+ "Nessuna app. Aggiungine una dall'elenco a destra.":"No apps. Add one from the list on the right.",
+ "Ogni app ha bisogno di un nome e di un comando.":"Each app needs a name and a command.",
+ "Salvataggio…":"Saving…",
+ "Salvato.":"Saved.",
+ "Prova in corso…":"Testing…",
+ "Scollegato.":"Disconnected.",
+ "Per il collegamento serve il programma jq.":"The connection needs the jq program.",
+ "Collegato: vale dalle prossime attività di Claude.":"Connected: it applies from the next Claude activity.",
+ "La ricerca richiede Spotify Premium. Le chiavi restano solo su questo computer.":"Search needs Spotify Premium. The keys stay on this computer only.",
+ "chiavi salvate":"keys saved",
+ "non configurata":"not configured",
+ "Salva e prova":"Save and test",
+ "Cancella chiavi":"Delete keys",
+ "Chiavi cancellate.":"Keys deleted.",
+ "Dove trovarle: developer.spotify.com/dashboard, nelle impostazioni della tua app. Non vengono mai mostrate di nuovo.":"Where to find them: developer.spotify.com/dashboard, in your app settings. They are never shown again.",
+ "Ascolto sugli altri dispositivi":"Listening on other devices",
+ "Mostra sul dispositivo quello che stai ascoltando su telefono o casse, anche con Spotify chiuso sul computer, e lo controlla. Serve il tuo accesso, una volta sola.":"Shows on the device what you are listening to on your phone or speakers, even with Spotify closed on the computer, and controls it. Needs your sign-in, once.",
+ "Accedi con Spotify":"Sign in with Spotify",
+ "Nella tua app su developer.spotify.com il «Redirect URI» deve essere":"In your app on developer.spotify.com the “Redirect URI” must be",
+ "Chiavi salvate, ma Spotify non è raggiungibile.":"Keys saved, but Spotify is unreachable.",
+ "Cancellare le chiavi di Spotify da questo computer?":"Delete the Spotify keys from this computer?",
+ "Trascina per riordinare":"Drag to reorder",
+ "Prima":"Earlier",
+ "Dopo":"Later",
+ "Su":"Up",
+ "Giù":"Down",
+ "Rimuovi":"Remove",
+ "Es. Gemini":"E.g. Gemini",
+ "sh /percorso/dati.sh":"sh /path/data.sh",
+ "Comando":"Command",
+ "Cerca…":"Search…",
+ "incolla il Client ID":"paste the Client ID",
+ "incolla il Client Secret":"paste the Client Secret",
+ "Città (es. Napoli)":"City (e.g. Naples)",
+ "Testo della nota":"Note text",
+ "Una voce per riga, massimo 8":"One item per line, at most 8",
+ "Firmware aggiornato":"Firmware updated",
+ "riavvio in burn mode…":"restarting in burn mode…",
+ "non riuscito":"failed",
+ "Nuovo":"New",
+ "Impossibile leggere la configurazione:":"Cannot read the configuration:",
+ "Aggiornare il firmware del dispositivo?\n\nViene installata l’ultima versione compilata. Il dispositivo si riavvia da solo e torna operativo in circa 4 minuti: non staccare il cavo nel frattempo.":"Update the device firmware?\n\nThe latest built version is installed. The device restarts by itself and is back in about 4 minutes: do not unplug the cable meanwhile.",
+ "Riavviare il dispositivo in burn mode?\n\nSolo per emergenze o per riscrivere il bootloader: poi serve flashare dal terminale (just flash-burn) e staccare e riattaccare il cavo. Per annullare basta staccare e riattaccare il cavo.":"Restart the device in burn mode?\n\nOnly for emergencies or to rewrite the bootloader: then you must flash from the terminal (just flash-burn) and unplug and replug the cable. To cancel, just unplug and replug the cable.",
+ "Collegare Claude Code? Aggiungo lo script di registro a ~/.claude/settings.json (con una copia di sicurezza).":"Connect Claude Code? I add the log script to ~/.claude/settings.json (with a backup copy).",
+ "lista non valida (massimo 24 voci)":"invalid list (at most 24 entries)",
+ "voce non valida":"invalid entry",
+ "json non valido":"invalid json",
+ "lingua non valida":"invalid language",
+ "servizio meteo non raggiungibile":"weather service unreachable",
+ "città non trovata":"city not found",
+ "prima salva Client ID e Client Secret":"save the Client ID and Client Secret first",
+ "Client ID e Client Secret sono due codici di lettere e numeri: controlla di averli copiati interi":"Client ID and Client Secret are two codes of letters and numbers: check that you copied them whole",
+ "scelta non valida":"invalid choice",
+ "le impostazioni di Claude non sono leggibili: non le ho toccate":"Claude's settings cannot be read: I did not touch them",
+ "il dispositivo non è collegato":"the device is not connected",
+ "un aggiornamento è già in corso":"an update is already running",
+ "il dispositivo non ha accettato il comando":"the device did not accept the command",
+ "errore interno":"internal error",
+ "Brano di prova":"Test track"
+};
+const PAT=[
+ [/^mostra (.+)$/,m=>'show '+T(m[1])],[/^(.+) è già nell['’]elenco\.$/,m=>m[1]+' is already in the list.'],
+ [/^Salvato \((\d+) app\)\. Il dispositivo le mostra quando entri nella schermata\.$/,m=>'Saved ('+m[1]+' apps). The device shows them when you enter the screen.'],
+ [/^Non salvato: (.+)$/,m=>'Not saved: '+T(m[1])],[/^Impossibile leggere la configurazione: (.+)$/,m=>'Cannot read the configuration: '+T(m[1])],
+ [/^Funziona: la ricerca di prova ha trovato (\d+) brani\.$/,m=>'It works: the test search found '+m[1]+' tracks.'],
+ [/^Spotify rifiuta le chiavi \(errore (\d+)\): ricontrollale\.$/,m=>'Spotify rejects the keys (error '+m[1]+'): check them again.'],
+ [/^Chiavi accettate, ma la ricerca è stata rifiutata \(errore (\d+)\): serve anche l['’]accesso con Spotify\.$/,m=>'Keys accepted, but the search was refused (error '+m[1]+'): you also need to sign in with Spotify.'],
+ [/^errore (\d+)$/,m=>'error '+m[1]],[/^ora: (.+)$/,m=>'now: '+m[1]],
+ [/^id non valido o duplicato: (.+)$/,m=>'invalid or duplicate id: '+m[1]],[/^nome non valido \(1-30 caratteri\): (.+)$/,m=>'invalid name (1-30 characters): '+m[1]],
+ [/^comando non valido: (.+)$/,m=>'invalid command: '+m[1]],[/^icona non valida: (.+)$/,m=>'invalid icon: '+m[1]],[/^id \.desktop non valido: (.+)$/,m=>'invalid .desktop id: '+m[1]]];
+function T(s){   // Italian text -> English text; returns the same text when there is no entry
+  if(LANG!=='en'||!s)return s;const k=s.trim();if(!k)return s;let r=EN[k];
+  if(r===undefined)for(const [re,f] of PAT){const m=re.exec(k);if(m){r=f(m);break}}
+  if(r===undefined&&k.includes(' · ')){const parts=k.split(' · '),out=parts.map(T);if(out.some((x,i)=>x!==parts[i]))r=out.join(' · ')}
+  return r===undefined?s:s.replace(k,r);
+}
+const trNode=n=>{
+  if(n.nodeType===3){const v=T(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+  else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)){for(const a of ['title','aria-label','placeholder']){const o=n.getAttribute(a);if(o){const v=T(o);if(v!==o)n.setAttribute(a,v)}}n.childNodes.forEach(trNode)}
+};
+if(LANG==='en'){
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trNode);else trNode(m.target)}})
+    .observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']});
+  trNode(document.body);
+}
 const $=id=>document.getElementById(id);
 // Update: the service reboots the device into fastboot, writes the last build and boots it; we follow its steps.
 let fwPoll=null;
+const STEP_IT={'preparing':'preparazione','rebooting into fastboot':'riavvio in fastboot','writing the firmware':'scrittura del firmware','rebooting':'riavvio','done':'fatto','done, unplug and replug the cable':'fatto, stacca e riattacca il cavo','start failed':'avvio non riuscito','no firmware built (just build)':'nessun firmware compilato (just build)','the device is not in burn mode':'il dispositivo non è in burn mode','the device did not enter fastboot':'il dispositivo non è entrato in fastboot'};
 async function followUpdate(){clearTimeout(fwPoll);let j;try{j=await api('/api/device/update')}catch(e){return}
-  const box=$('fwstep');box.hidden=j.state==='idle';box.textContent=j.state==='error'?'Aggiornamento non riuscito: '+(j.detail||j.step):j.state==='done'?'Firmware aggiornato':'Aggiornamento: '+j.step+'…';
+  const box=$('fwstep'),S=LANG==='it'?(STEP_IT[j.step]||j.step):j.step;box.hidden=j.state==='idle';
+  box.textContent=LANG==='it'?(j.state==='error'?'Aggiornamento non riuscito: '+(j.detail||S):j.state==='done'?'Firmware aggiornato':'Aggiornamento: '+S+'…'):(j.state==='error'?'Update failed: '+(j.detail||S):j.state==='done'?'Firmware updated':'Update: '+S+'…');
   $('flash').disabled=j.state==='running';if(j.state==='running')fwPoll=setTimeout(followUpdate,2000)}
 $('flash').onclick=async()=>{
-  if(!confirm('Aggiornare il firmware del dispositivo?\n\nViene installata l\u2019ultima versione compilata. Il dispositivo si riavvia da solo e torna operativo in circa 4 minuti: non staccare il cavo nel frattempo.'))return;
+  if(!confirm(T('Aggiornare il firmware del dispositivo?\n\nViene installata l\u2019ultima versione compilata. Il dispositivo si riavvia da solo e torna operativo in circa 4 minuti: non staccare il cavo nel frattempo.')))return;
   try{await api('/api/device/update',{method:'POST'});followUpdate()}catch(e){$('fwstep').hidden=false;$('fwstep').textContent=e.message||'non riuscito'}};
 $('burn').onclick=async()=>{
-  if(!confirm('Riavviare il dispositivo in burn mode?\n\nSolo per emergenze o per riscrivere il bootloader: poi serve flashare dal terminale (just flash-burn) e staccare e riattaccare il cavo. Per annullare basta staccare e riattaccare il cavo.'))return;
+  if(!confirm(T('Riavviare il dispositivo in burn mode?\n\nSolo per emergenze o per riscrivere il bootloader: poi serve flashare dal terminale (just flash-burn) e staccare e riattaccare il cavo. Per annullare basta staccare e riattaccare il cavo.')))return;
   const s=$('status').querySelector('small');try{await api('/api/device/flashmode',{method:'POST'});s.textContent='riavvio in burn mode…'}catch(e){s.textContent=e.message||'non riuscito'}};
 followUpdate();
 const api=(path,opt={})=>fetch(path,{...opt,headers:{'X-CT-Token':TOKEN,...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})}}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('errore '+r.status));return j});
+
+$('lang').value=LANG;$('lang').onchange=async()=>{try{await api('/api/lang',{method:'PUT',body:JSON.stringify({lang:$('lang').value})});location.reload()}catch(e){$('lang').value=LANG}};
 
 // shell-like split/quote, same rules as the server
 function splitArgs(str){const out=[];let cur='',q=null,has=false;for(let i=0;i<str.length;i++){const c=str[i];
@@ -332,7 +544,7 @@ function renderPages(){
     if(ext){const t=document.createElement('span');t.className='tag2';t.textContent='estensione';r.querySelector('b').after(t)}
     const cb=r.querySelector('input');cb.setAttribute('aria-label','mostra '+name);cb.checked=p.on;
     cb.onchange=()=>{
-      if(cb.checked&&ext&&ext.commands.length&&!confirm('«'+name+'» potrà eseguire sul computer, con il tuo utente:\n\n'+ext.commands.join('\n')+'\n\nAttivala solo se ti fidi di chi l’ha scritta.')){cb.checked=false;return}
+      if(cb.checked&&ext&&ext.commands.length&&!confirm(LANG==='en'?'“'+name+'” will be able to run on the computer, as your user:\n\n'+ext.commands.join('\n')+'\n\nEnable it only if you trust who wrote it.':'«'+name+'» potrà eseguire sul computer, con il tuo utente:\n\n'+ext.commands.join('\n')+'\n\nAttivala solo se ti fidi di chi l’ha scritta.')){cb.checked=false;return}
       p.on=cb.checked;pages.splice(pages.indexOf(p),1);pages.splice(pages.filter(x=>x.on).length,0,p);savePages()};
     if(p.on){const [up,dn]=r.querySelectorAll('button');
       up.disabled=k===0;dn.disabled=k===on.length-1;up.onclick=()=>movePage(i,pages.indexOf(on[k-1]));dn.onclick=()=>movePage(i,pages.indexOf(on[k+1]));
@@ -370,7 +582,7 @@ $('spForm').onsubmit=async e=>{
       'Chiavi salvate, ma Spotify non è raggiungibile.'}
   catch(x){$('spMsg').textContent=x.message}
 };
-$('spDel').onclick=async()=>{if(!confirm('Cancellare le chiavi di Spotify da questo computer?'))return;
+$('spDel').onclick=async()=>{if(!confirm(T('Cancellare le chiavi di Spotify da questo computer?')))return;
   try{spShow((await api('/api/spotify',{method:'DELETE'})).configured);$('spMsg').textContent='Chiavi cancellate.'}catch(x){$('spMsg').textContent=x.message}};
 
 /* sections, live preview (the device page itself, only while the Pages section is open) and device status */
@@ -408,7 +620,7 @@ function agShow(r){
 }
 const agSave=body=>api('/api/agent',{method:'PUT',body:JSON.stringify({agent:ag.agent,command:ag.command,name:ag.name,...body})}).then(r=>(agShow(r),r)).catch(e=>{$('agMsg').textContent=e.message});
 async function agHook(connect){try{agShow(await api('/api/agent/claude',{method:connect?'POST':'DELETE'}));$('agMsg').textContent=connect?'Collegato: vale dalle prossime attività di Claude.':'Scollegato.'}catch(e){$('agMsg').textContent=e.message}}
-const agAsk=()=>{if(confirm('Collegare Claude Code? Aggiungo lo script di registro a ~/.claude/settings.json (con una copia di sicurezza).'))agHook(true)};
+const agAsk=()=>{if(confirm(T('Collegare Claude Code? Aggiungo lo script di registro a ~/.claude/settings.json (con una copia di sicurezza).')))agHook(true)};
 // picking an agent connects it: Claude needs the hooks, the others need nothing
 async function agPick(id){const r=await agSave({agent:id});if(r&&id==='claude'&&r.hooks!=='connected')agAsk()}
 $('agConnect').onclick=agAsk;$('agDisconnect').onclick=()=>agHook(false);

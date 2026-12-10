@@ -1,4 +1,4 @@
-// Extensions: a folder with extension.json and page.html in ~/.config/thingperch/extensions/<id>/ (see docs/SDK.md).
+// Extensions: a folder with extension.json and page.html in ~/.config/thingperch/extensions/<id>/ (see docs/en/SDK.md).
 // Their commands run on the computer as the user, so nothing of an extension is served or run until its page is switched on.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
