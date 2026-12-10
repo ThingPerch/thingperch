@@ -1,3 +1,5 @@
+[English](../en/SDK.md) · [Italiano](SDK.md)
+
 # Estensioni di ThingPerch
 
 Un'estensione aggiunge una pagina al dispositivo e, se serve, la collega a programmi del computer.

@@ -1,3 +1,5 @@
+[English](../en/AGENTS.md) · [Italiano](AGENTS.md)
+
 # La pagina del coding agent
 
 Nell'app, in «Agente», scegli cosa mostrare. «Automatico» segue Claude Code o Codex, quello usato più di recente.

@@ -2,7 +2,7 @@
 
 A desk dashboard for the Spotify Car Thing (codename superbird): its own firmware on the device, pages and controls served by your computer. **Work in progress (alpha): not ready to be installed by others.**
 
-- `ui/` device page · `server.mjs`, `admin/` computer service and settings app · `image/` device system (Yocto) · `docs/SDK.md` extensions · `docs/AGENTS.md` coding agents
+- `ui/` device page · `server.mjs`, `admin/` computer service and settings app · `image/` device system (Yocto) · guides in [English](docs/en/INSTALL.md) and [Italiano](docs/it/INSTALL.md): installation, extensions (`SDK.md`), coding agents (`AGENTS.md`)
 
 ## Install on the computer
 
@@ -57,8 +57,9 @@ flashthing-cli gives each USB command only 10 seconds.
 - [ ] Fresh install: `install.sh` and a first start tried in a clean Ubuntu container; not yet on a real second computer (services, USB network, first flash)
 - [ ] Extension pages: only the bundled example has been tried
 - [ ] Decide whether to distribute built images (they contain closed vendor boot blobs)
-- [ ] Interface text is Italian only
-- [ ] Installation guide for people who have never flashed the device
+- [x] Interface and guides in English and Italian (the interface follows the language setting; English is the default)
+- [ ] Other languages: copy `docs/en` to a new folder and add an entry to the dictionaries in `ui/dashboard.html`, `admin/index.html` and `admin/emulator.html`
+- [x] Installation guide ([English](docs/en/INSTALL.md), [Italiano](docs/it/INSTALL.md)); not yet tried by someone who never flashed the device
 - [x] Settings on the device (key M: brightness, firmware update, pairing, information)
 - [x] Firmware update without buttons or unplugging (fastboot), verified on the device
 
